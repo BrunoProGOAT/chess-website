@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Friends</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+
+<style>
+body {
+  margin: 0;
+  background: #171923;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 20px;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 15px;
+}
+
+#status {
+  margin: 15px;
+  font-size: 18px;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 5px solid #444;
+  box-sizing: border-box;
+}
+
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(25px, 8vw, 55px);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+}
+
+.light { background: #eeeed2; }
+.dark { background: #769656; }
+
+.selected {
+  background: #f6f669 !important;
+}
+
+.possible::after {
+  content: "";
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  border-radius: 50%;
+  background: #3338;
+}
+
+button {
+  background: #769656;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  margin: 8px;
+  border-radius: 7px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+button:hover { background: #8eae6d; }
+
+.info {
+  color: #bbb;
+  margin: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>♟ Chess Friends</header>
+
+<div class="container">
+
+  <div id="status">White to move</div>
+
+  <div id="board"></div>
+
+  <div>
+    <button onclick="restart()">New Game</button>
+    <button onclick="undo()">Undo Move</button>
+  </div>
+
+  <div class="info">
+    Select a piece and then select where you want to move it.
+  </div>
+
+  <div id="history"></div>
+
+</div>
+
+<script>
+const game = new Chess();
+
+const pieces = {
+  w: {
+    k: "♔", q: "♕", r: "♖",
+    b: "♗", n: "♘", p: "♙"
+  },
+  b: {
+    k: "♚", q: "♛", r: "♜",
+    b: "♝", n: "♞", p: "♟"
+  }
+};
+
+let selected = null;
+let possibleMoves = [];
+
+function drawBoard() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  const position = game.board();
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+
+      const square = document.createElement("div");
+      const file = "abcdefgh"[col];
+      const rank = 8 - row;
+      const name = file + rank;
+
+      square.className =
+        "square " + ((row + col) % 2 === 0 ? "light" : "dark");
+
+      if (selected === name) {
+        square.classList.add("selected");
+      }
+
+      if (possibleMoves.includes(name)) {
+        square.classList.add("possible");
+      }
+
+      const piece = position[row][col];
+
+      if (piece) {
+        square.textContent =
+          pieces[piece.color][piece.type];
+      }
+
+      square.onclick = () => clickSquare(name);
+
+      board.appendChild(square);
+    }
+  }
+
+  updateStatus();
+  updateHistory();
+}
+
+function clickSquare(name) {
+  if (game.game_over()) return;
+
+  const piece = game.get(name);
+
+  if (selected) {
+    if (possibleMoves.includes(name)) {
+      try {
+        game.move({
+          from: selected,
+          to: name,
+          promotion: "q"
+        });
+
+        selected = null;
+        possibleMoves = [];
+        drawBoard();
+        return;
+      } catch (e) {}
+    }
+  }
+
+  if (piece && piece.color === game.turn()) {
+    selected = name;
+
+    possibleMoves = game.moves({
+      square: name,
+      verbose: true
+    }).map(move => move.to);
+
+  } else {
+    selected = null;
+    possibleMoves = [];
+  }
+
+  drawBoard();
+}
+
+function updateStatus() {
+  const status = document.getElementById("status");
+
+  if (game.in_checkmate()) {
+    status.textContent =
+      "Checkmate! " +
+      (game.turn() === "w" ? "Black" : "White") +
+      " wins!";
+  } else if (game.in_draw()) {
+    status.textContent = "Draw!";
+  } else if (game.in_check()) {
+    status.textContent =
+      (game.turn() === "w" ? "White" : "Black") +
+      " is in check!";
+  } else {
+    status.textContent =
+      (game.turn() === "w" ? "White" : "Black") +
+      " to move";
+  }
+}
+
+function updateHistory() {
+  const moves = game.history();
+  document.getElementById("history").textContent =
+    "Moves: " + (moves.join(" ") || "No moves yet");
+}
+
+function restart() {
+  game.reset();
+  selected = null;
+  possibleMoves = [];
+  drawBoard();
+}
+
+function undo() {
+  game.undo();
+  selected = null;
+  possibleMoves = [];
+  drawBoard();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
