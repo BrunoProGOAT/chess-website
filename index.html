@@ -6,6 +6,7 @@
 <title>Chess Friends</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 body {
@@ -15,59 +16,26 @@ body {
   font-family: Arial, sans-serif;
   text-align: center;
 }
-
 header {
   padding: 20px;
   font-size: 28px;
   font-weight: bold;
 }
-
 .container {
   max-width: 500px;
   margin: 20px auto;
   padding: 15px;
 }
-
-#status {
-  margin: 15px;
-  font-size: 18px;
-}
-
-#board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  width: 100%;
-  aspect-ratio: 1;
-  border: 5px solid #444;
+input {
+  display: block;
+  width: 90%;
+  max-width: 350px;
+  margin: 10px auto;
+  padding: 12px;
+  border-radius: 6px;
+  border: none;
   box-sizing: border-box;
 }
-
-.square {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(25px, 8vw, 55px);
-  cursor: pointer;
-  position: relative;
-  user-select: none;
-}
-
-.light { background: #eeeed2; }
-.dark { background: #769656; }
-
-.selected {
-  background: #f6f669 !important;
-}
-
-.possible::after {
-  content: "";
-  position: absolute;
-  width: 25%;
-  height: 25%;
-  border-radius: 50%;
-  background: #3338;
-}
-
 button {
   background: #769656;
   color: white;
@@ -78,55 +46,331 @@ button {
   font-size: 15px;
   cursor: pointer;
 }
-
 button:hover { background: #8eae6d; }
-
-.info {
-  color: #bbb;
-  margin: 15px;
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  border: 5px solid #444;
+  box-sizing: border-box;
 }
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(25px, 8vw, 55px);
+  cursor: pointer;
+  user-select: none;
+}
+.light { background: #eeeed2; }
+.dark { background: #769656; }
+.selected { background: #f6f669 !important; }
+.possible { outline: 4px solid #f6f669; outline-offset: -5px; }
+#status, #message, #roomInfo {
+  margin: 15px;
+  overflow-wrap: anywhere;
+}
+.info { color: #bbb; margin: 15px; }
+.hidden { display: none; }
+hr { border-color: #444; margin: 25px 0; }
 </style>
 </head>
 
 <body>
-
 <header>♟ Chess Friends</header>
 
 <div class="container">
 
-  <div id="status">White to move</div>
+  <section id="accountSection">
+    <h2>Account</h2>
+    <input id="email" type="email" placeholder="Email address">
+    <input id="password" type="password" placeholder="Password">
+    <input id="username" placeholder="Username (3–16 characters)">
 
-  <div id="board"></div>
+    <button onclick="register()">Create account</button>
+    <button onclick="login()">Log in</button>
+    <button onclick="logout()" id="logoutButton" class="hidden">Log out</button>
+  </section>
 
-  <div>
-    <button onclick="restart()">New Game</button>
-    <button onclick="undo()">Undo Move</button>
-  </div>
+  <div id="message">Please create an account or log in.</div>
 
-  <div class="info">
-    Select a piece and then select where you want to move it.
-  </div>
+  <section id="profileSection" class="hidden">
+    <h3>Choose your username</h3>
+    <input id="newUsername" placeholder="Choose a username">
+    <button onclick="saveUsername()">Save username</button>
+  </section>
 
-  <div id="history"></div>
+  <section id="roomSection" class="hidden">
+    <hr>
+    <h2>Play online</h2>
+    <button onclick="createRoom()">Create a room</button>
+    <input id="roomCodeInput" placeholder="Enter room code">
+    <button onclick="joinRoom()">Join a room</button>
+  </section>
+
+  <section id="gameSection" class="hidden">
+    <hr>
+    <div id="roomInfo"></div>
+    <div id="status">Waiting for players...</div>
+    <div id="board"></div>
+    <button onclick="leaveRoom()">Leave game</button>
+    <div class="info">
+      Select a piece and then select where you want to move it.
+    </div>
+    <div id="history"></div>
+  </section>
 
 </div>
 
 <script>
+const SUPABASE_URL = "https://uktdrbzktftgqjbzvoaq.supabase.co";
+const SUPABASE_KEY = "sb_publishable__aURCWcHZa5lR5X1RYQOqg_xpnMzQUl";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 const game = new Chess();
 
 const pieces = {
-  w: {
-    k: "♔", q: "♕", r: "♖",
-    b: "♗", n: "♘", p: "♙"
-  },
-  b: {
-    k: "♚", q: "♛", r: "♜",
-    b: "♝", n: "♞", p: "♟"
-  }
+  w: { k:"♔", q:"♕", r:"♖", b:"♗", n:"♘", p:"♙" },
+  b: { k:"♚", q:"♛", r:"♜", b:"♝", n:"♞", p:"♟" }
 };
 
+let user = null;
+let profile = null;
+let currentGame = null;
 let selected = null;
 let possibleMoves = [];
+let gameChannel = null;
+
+function message(text) {
+  document.getElementById("message").textContent = text;
+}
+
+function usernameIsValid(name) {
+  return /^[a-zA-Z0-9_]{3,16}$/.test(name);
+}
+
+async function register() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const username = document.getElementById("username").value.trim();
+
+  if (!usernameIsValid(username)) {
+    message("Username must be 3–16 letters, numbers or underscores.");
+    return;
+  }
+
+  if (!email || password.length < 6) {
+    message("Enter an email and a password of at least 6 characters.");
+    return;
+  }
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { username } }
+  });
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  if (data.session) {
+    user = data.user;
+    await loadProfile();
+  } else {
+    message("Account created! Check your email to confirm it, then log in.");
+  }
+}
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  user = data.user;
+  await loadProfile();
+}
+
+async function logout() {
+  await leaveRoom();
+
+  const { error } = await db.auth.signOut();
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  user = null;
+  profile = null;
+  updateAccountUI();
+  message("You have logged out.");
+}
+
+function updateAccountUI() {
+  document.getElementById("logoutButton").classList.toggle("hidden", !user);
+  document.getElementById("accountSection").classList.toggle("hidden", !!user);
+  document.getElementById("roomSection").classList.toggle("hidden", !profile);
+  document.getElementById("profileSection").classList.toggle("hidden", !user || !!profile);
+}
+
+async function loadProfile() {
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, username")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  profile = data;
+
+  if (!profile) {
+    const suggested = user.user_metadata?.username || "";
+    document.getElementById("newUsername").value = suggested;
+    message("Choose your username to finish setting up your account.");
+  } else {
+    message("Logged in as " + profile.username);
+  }
+
+  updateAccountUI();
+}
+
+async function saveUsername() {
+  const username = document.getElementById("newUsername").value.trim();
+
+  if (!usernameIsValid(username)) {
+    message("Username must be 3–16 letters, numbers or underscores.");
+    return;
+  }
+
+  const { data, error } = await db
+    .from("profiles")
+    .insert({ id: user.id, username })
+    .select()
+    .single();
+
+  if (error) {
+    if (error.code === "23505") {
+      message("That username is already taken. Try another one.");
+    } else {
+      message(error.message);
+    }
+    return;
+  }
+
+  profile = data;
+  updateAccountUI();
+  message("Welcome, " + profile.username + "!");
+}
+
+async function createRoom() {
+  if (!profile) return;
+
+  const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  game.reset();
+
+  const { data, error } = await db
+    .from("games")
+    .insert({
+      room_code: roomCode,
+      board: game.fen(),
+      turn: "w",
+      white_player_id: user.id,
+      black_player_id: null
+    })
+    .select()
+    .single();
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  await openGame(data);
+}
+
+async function joinRoom() {
+  if (!profile) return;
+
+  const code = document.getElementById("roomCodeInput").value.trim().toUpperCase();
+
+  if (!code) {
+    message("Enter a room code.");
+    return;
+  }
+
+  const { data, error } = await db.rpc("join_game_room", {
+    p_room_code: code
+  });
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  const joinedGame = Array.isArray(data) ? data[0] : data;
+  await openGame(joinedGame);
+}
+
+async function openGame(row) {
+  if (gameChannel) {
+    await db.removeChannel(gameChannel);
+    gameChannel = null;
+  }
+
+  currentGame = row;
+  selected = null;
+  possibleMoves = [];
+
+  game.load(row.board);
+
+  document.getElementById("roomSection").classList.add("hidden");
+  document.getElementById("gameSection").classList.remove("hidden");
+  document.getElementById("roomInfo").textContent =
+    "Room code: " + row.room_code +
+    " | Your colour: " +
+    (row.white_player_id === user.id ? "White" : "Black");
+
+  drawBoard();
+
+  gameChannel = db.channel("game-" + row.id)
+    .on("postgres_changes", {
+      event: "UPDATE",
+      schema: "public",
+      table: "games",
+      filter: "id=eq." + row.id
+    }, payload => {
+      if (payload.new && payload.new.board) {
+        currentGame = payload.new;
+        game.load(payload.new.board);
+        selected = null;
+        possibleMoves = [];
+        drawBoard();
+      }
+    })
+    .subscribe();
+
+  message("Game ready! Share the room code with your friend.");
+}
 
 function drawBoard() {
   const board = document.getElementById("board");
@@ -136,70 +380,66 @@ function drawBoard() {
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
-
       const square = document.createElement("div");
-      const file = "abcdefgh"[col];
-      const rank = 8 - row;
-      const name = file + rank;
+      const name = "abcdefgh"[col] + (8 - row);
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
 
-      if (selected === name) {
-        square.classList.add("selected");
-      }
-
-      if (possibleMoves.includes(name)) {
-        square.classList.add("possible");
-      }
+      if (selected === name) square.classList.add("selected");
+      if (possibleMoves.includes(name)) square.classList.add("possible");
 
       const piece = position[row][col];
 
       if (piece) {
-        square.textContent =
-          pieces[piece.color][piece.type];
+        square.textContent = pieces[piece.color][piece.type];
       }
 
       square.onclick = () => clickSquare(name);
-
       board.appendChild(square);
     }
   }
 
   updateStatus();
-  updateHistory();
+
+  document.getElementById("history").textContent =
+    "Moves: " + (game.history().join(" ") || "No moves yet");
 }
 
-function clickSquare(name) {
-  if (game.game_over()) return;
+async function clickSquare(name) {
+  if (!currentGame || game.game_over()) return;
+
+  const myColour =
+    currentGame.white_player_id === user.id ? "w" : "b";
+
+  if (game.turn() !== myColour) {
+    message("It's your opponent's turn.");
+    return;
+  }
 
   const piece = game.get(name);
 
-  if (selected) {
-    if (possibleMoves.includes(name)) {
-      try {
-        game.move({
-          from: selected,
-          to: name,
-          promotion: "q"
-        });
+  if (selected && possibleMoves.includes(name)) {
+    const move = game.move({
+      from: selected,
+      to: name,
+      promotion: "q"
+    });
 
-        selected = null;
-        possibleMoves = [];
-        drawBoard();
-        return;
-      } catch (e) {}
+    if (move) {
+      selected = null;
+      possibleMoves = [];
+      await saveMove();
+      return;
     }
   }
 
-  if (piece && piece.color === game.turn()) {
+  if (piece && piece.color === myColour) {
     selected = name;
-
     possibleMoves = game.moves({
       square: name,
       verbose: true
     }).map(move => move.to);
-
   } else {
     selected = null;
     possibleMoves = [];
@@ -208,49 +448,82 @@ function clickSquare(name) {
   drawBoard();
 }
 
+async function saveMove() {
+  if (!currentGame) return;
+
+  const newFen = game.fen();
+  const newTurn = game.turn();
+
+  const { data, error } = await db
+    .from("games")
+    .update({
+      board: newFen,
+      turn: newTurn,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", currentGame.id)
+    .select()
+    .single();
+
+  if (error) {
+    game.load(currentGame.board);
+    message("Move could not be saved: " + error.message);
+    drawBoard();
+    return;
+  }
+
+  currentGame = data;
+  drawBoard();
+}
+
 function updateStatus() {
   const status = document.getElementById("status");
 
-  if (game.in_checkmate()) {
+  if (!currentGame.black_player_id) {
+    status.textContent = "Waiting for your friend to join...";
+  } else if (game.in_checkmate()) {
     status.textContent =
-      "Checkmate! " +
-      (game.turn() === "w" ? "Black" : "White") +
-      " wins!";
+      "Checkmate! " + (game.turn() === "w" ? "Black" : "White") + " wins!";
   } else if (game.in_draw()) {
     status.textContent = "Draw!";
   } else if (game.in_check()) {
     status.textContent =
-      (game.turn() === "w" ? "White" : "Black") +
-      " is in check!";
+      (game.turn() === "w" ? "White" : "Black") + " is in check!";
   } else {
     status.textContent =
-      (game.turn() === "w" ? "White" : "Black") +
-      " to move";
+      (game.turn() === "w" ? "White" : "Black") + " to move";
   }
 }
 
-function updateHistory() {
-  const moves = game.history();
-  document.getElementById("history").textContent =
-    "Moves: " + (moves.join(" ") || "No moves yet");
-}
+async function leaveRoom() {
+  if (gameChannel) {
+    await db.removeChannel(gameChannel);
+    gameChannel = null;
+  }
 
-function restart() {
-  game.reset();
+  currentGame = null;
   selected = null;
   possibleMoves = [];
-  drawBoard();
+
+  document.getElementById("gameSection").classList.add("hidden");
+
+  if (profile) {
+    document.getElementById("roomSection").classList.remove("hidden");
+  }
 }
 
-function undo() {
-  game.undo();
-  selected = null;
-  possibleMoves = [];
-  drawBoard();
+async function start() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    user = data.session.user;
+    await loadProfile();
+  }
+
+  updateAccountUI();
 }
 
-drawBoard();
+start();
 </script>
-
 </body>
 </html>
