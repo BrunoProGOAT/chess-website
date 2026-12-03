@@ -475,7 +475,7 @@ async function openGame(row) {
     schema: "public",
     table: "messages",
     filter: "game_id=eq." + row.id
-  }, console.log("New chat message received:", payload.new);
+  },
 
 if (payload.new) {
   displayChatMessage(payload.new);
