@@ -408,6 +408,7 @@ function drawBoard() {
 
       if (piece) {
         square.textContent = pieces[piece.color][piece.type];
+square.style.fontFamily = '"DejaVu Sans", "Segoe UI Symbol", serif';
       }
 
       square.onclick = () => clickSquare(name);
