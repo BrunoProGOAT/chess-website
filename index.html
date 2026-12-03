@@ -67,6 +67,10 @@ button:hover { background: #8eae6d; }
   user-select: none;
   box-sizing: border-box;
 }
+  .black-piece {
+  color: #292d32;
+  text-shadow: 1px 1px 1px #777;
+}
 .light { background: #eeeed2; }
 .dark { background: #769656; }
 .selected { background: #f6f669 !important; }
@@ -398,6 +402,9 @@ function drawBoard() {
       if (possibleMoves.includes(name)) square.classList.add("possible");
 
       const piece = position[row][col];
+      if (piece && piece.color === "b") {
+  square.classList.add("black-piece");
+}
 
       if (piece) {
         square.textContent = pieces[piece.color][piece.type];
