@@ -484,7 +484,10 @@ async function openGame(row) {
 
 await loadChatMessages();
 
-  message("Game ready! Share the room code with your friend.");
+document.getElementById("chatPanel").classList.add("hidden");
+document.getElementById("history").classList.remove("hidden");
+
+message("Game ready! Share the room code with your friend.");
 }
 
 function displayChatMessage(msg) {
