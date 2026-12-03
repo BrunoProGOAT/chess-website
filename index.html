@@ -477,7 +477,8 @@ chatChannel = db.channel("chat-" + row.id)
     filter: "game_id=eq." + row.id
   }, payload => {
     if (payload.new) {
-      displayChatMessage(payload.new);
+     console.log("New chat message received:", payload.new);
+displayChatMessage(payload.new);
     }
   })
   .subscribe((status) => {
