@@ -116,11 +116,15 @@ hr { border-color: #444; margin: 25px 0; }
 }
 .side-panel {
   width: 260px;
-  min-height: 500px;
+  height: min(500px, calc(100vh - 180px));
+  min-height: 0;
   background: #262626;
   color: white;
   padding: 15px;
   border-radius: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 #history {
