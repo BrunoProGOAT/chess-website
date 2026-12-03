@@ -407,8 +407,12 @@ function drawBoard() {
 }
 
       if (piece) {
-        square.textContent = pieces[piece.color][piece.type];
-square.style.fontFamily = '"DejaVu Sans", "Segoe UI Symbol", serif';
+       const img = document.createElement("img");
+img.src = `https://lichess1.org/assets/piece/cburnett/${piece.color === "w" ? "w" : "b"}${piece.type.toUpperCase()}.svg`;
+img.style.width = "90%";
+img.style.height = "90%";
+img.draggable = false;
+square.appendChild(img);
       }
 
       square.onclick = () => clickSquare(name);
