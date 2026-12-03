@@ -475,10 +475,11 @@ async function openGame(row) {
     schema: "public",
     table: "messages",
     filter: "game_id=eq." + row.id
-  }, payload => {
-    if (payload.new) {
-      displayChatMessage(payload.new);
-    }
+  }, console.log("New chat message received:", payload.new);
+
+if (payload.new) {
+  displayChatMessage(payload.new);
+}
   })
  .subscribe((status) => {
   console.log("Chat connection:", status);
