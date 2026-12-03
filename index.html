@@ -201,8 +201,12 @@ hr { border-color: #444; margin: 25px 0; }
     <div id="roomInfo"></div>
     <div id="status">Waiting for players...</div>
     <div class="game-layout">
-  <div class="board-side">
+ <div class="board-side">
+    <div id="blackPlayerName" class="player-name">Black player</div>
+
     <div id="board"></div>
+
+    <div id="whitePlayerName" class="player-name">White player</div>
     <div class="info">
       Select a piece and then select where you want to move it.
     </div>
@@ -449,6 +453,23 @@ async function openGame(row) {
 }
 
   currentGame = row;
+  const { data: profiles, error: profileError } = await db
+  .from("profiles")
+  .select("id, username")
+  .in("id", [row.white_player_id, row.black_player_id]);
+
+if (profileError) {
+  console.error("Could not load player names:", profileError);
+}
+
+const blackProfile = profiles?.find(p => p.id === row.black_player_id);
+const whiteProfile = profiles?.find(p => p.id === row.white_player_id);
+
+document.getElementById("blackPlayerName").textContent =
+  blackProfile?.username || "Black player";
+
+document.getElementById("whitePlayerName").textContent =
+  whiteProfile?.username || "White player";
   selected = null;
   possibleMoves = [];
 
