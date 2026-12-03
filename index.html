@@ -514,6 +514,7 @@ function displayChatMessage(msg) {
     message("Could not load chat messages: " + error.message);
     return;
   }
+    message("Loaded " + data.length + " chat messages.");
 
   data.forEach(displayChatMessage);
 }
