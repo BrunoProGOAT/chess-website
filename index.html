@@ -135,12 +135,14 @@ hr { border-color: #444; margin: 25px 0; }
 .game-layout {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: center;
   gap: 25px;
   justify-content: center;
   width: 100%;
+  height: calc(100vh - 180px);
+  min-height: 0;
+  box-sizing: border-box;
 }
-
 .board-side {
   width: 500px;
   flex-shrink: 0;
