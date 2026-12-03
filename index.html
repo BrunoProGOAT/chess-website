@@ -237,6 +237,7 @@ let currentGame = null;
 let selected = null;
 let possibleMoves = [];
 let gameChannel = null;
+  let chatChannel = null;
 
 function message(text) {
   document.getElementById("message").textContent = text;
@@ -432,6 +433,10 @@ async function openGame(row) {
     await db.removeChannel(gameChannel);
     gameChannel = null;
   }
+  if (chatChannel) {
+  await db.removeChannel(chatChannel);
+  chatChannel = null;
+}
 
   currentGame = row;
   selected = null;
@@ -464,11 +469,82 @@ async function openGame(row) {
       }
     })
     .subscribe();
+  chatChannel = db.channel("chat-" + row.id)
+  .on("postgres_changes", {
+    event: "INSERT",
+    schema: "public",
+    table: "messages",
+    filter: "game_id=eq." + row.id
+  }, payload => {
+    if (payload.new) {
+      displayChatMessage(payload.new);
+    }
+  })
+  .subscribe();
+
+await loadChatMessages();
 
   message("Game ready! Share the room code with your friend.");
 }
 
-function drawBoard() {
+function displayChatMessage(msg) {
+  const chatMessages = document.getElementById("chatMessages");
+  const item = document.createElement("div");
+
+  item.textContent = msg.content;
+  item.style.padding = "8px";
+  item.style.marginBottom = "6px";
+  item.style.background = "#333";
+  item.style.borderRadius = "6px";
+
+  chatMessages.appendChild(item);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+  async function loadChatMessages() {
+  const chatMessages = document.getElementById("chatMessages");
+  chatMessages.innerHTML = "";
+
+  const { data, error } = await db
+    .from("messages")
+    .select("*")
+    .eq("game_id", currentGame.id)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    message("Could not load chat messages: " + error.message);
+    return;
+  }
+
+  data.forEach(displayChatMessage);
+}
+  document.getElementById("sendChat").addEventListener("click", sendChatMessage);
+  document.getElementById("chatInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    sendChatMessage();
+  }
+});
+  async function sendChatMessage() {
+  const input = document.getElementById("chatInput");
+  const content = input.value.trim();
+
+  if (!content || !currentGame) return;
+
+  const { error } = await db
+    .from("messages")
+    .insert({
+      game_id: currentGame.id,
+      user_id: user.id,
+      content: content
+    });
+
+  if (error) {
+    message("Could not send message: " + error.message);
+    return;
+  }
+
+  input.value = "";
+}
+  function drawBoard() {
   const board = document.getElementById("board");
   board.innerHTML = "";
 
@@ -624,7 +700,12 @@ function toggleChat() {
     await db.removeChannel(gameChannel);
     gameChannel = null;
   }
-
+    
+if (chatChannel) {
+  await db.removeChannel(chatChannel);
+  chatChannel = null;
+}
+    
   currentGame = null;
   selected = null;
   possibleMoves = [];
