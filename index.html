@@ -169,11 +169,14 @@ async function register() {
     return;
   }
 
-  const { data, error } = await db.auth.signUp({
-    email,
-    password,
-    options: { data: { username } }
-  });
+ const { data, error } = await db.auth.signUp({
+  email,
+  password,
+  options: {
+    data: { username },
+    emailRedirectTo: "https://brunoprogoat.github.io/chess-website/"
+  }
+});
 
   if (error) {
     message(error.message);
@@ -202,7 +205,8 @@ async function login() {
     return;
   }
 
-  user = data.user;
+  const loggedInUser = data.user;
+  user = loggedInUser;
   await loadProfile();
 }
 
