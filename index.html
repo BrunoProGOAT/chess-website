@@ -103,6 +103,27 @@ hr { border-color: #444; margin: 25px 0; }
   font-size: 11px;
   color: #555;
 }
+ justify-content: center;
+}
+
+.board-side {
+  width: 500px;
+  flex-shrink: 0;
+}
+
+.side-panel {
+  width: 260px;
+  min-height: 500px;
+  background: #262626;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+#history {
+  min-height: 400px;
+  overflow-y: auto;
+}
 </style>
 </head>
 
@@ -142,12 +163,20 @@ hr { border-color: #444; margin: 25px 0; }
     <hr>
     <div id="roomInfo"></div>
     <div id="status">Waiting for players...</div>
+    <div class="game-layout">
+  <div class="board-side">
     <div id="board"></div>
-    <button onclick="leaveRoom()">Leave game</button>
     <div class="info">
       Select a piece and then select where you want to move it.
     </div>
+    <button onclick="leaveRoom()">Leave game</button>
+  </div>
+
+  <div class="side-panel">
     <div id="history"></div>
+    <button id="chatToggle">Switch to chat</button>
+  </div>
+</div>
   </section>
 
 </div>
