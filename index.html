@@ -111,10 +111,9 @@ hr { border-color: #444; margin: 25px 0; }
 }
 
 .board-side {
-  width: 500px;
-  flex-shrink: 0;
+  width: min(500px, calc(100vh - 220px));
+  flex-shrink: 1;
 }
-
 .side-panel {
   width: 260px;
   min-height: 500px;
