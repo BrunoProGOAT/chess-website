@@ -482,7 +482,9 @@ async function openGame(row) {
   })
   .subscribe();
 
+console.log("Loading chat for game:", currentGame.id);
 await loadChatMessages();
+console.log("Chat loading finished");
 
 document.getElementById("chatPanel").classList.add("hidden");
 document.getElementById("history").classList.remove("hidden");
