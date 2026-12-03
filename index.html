@@ -199,10 +199,17 @@ hr { border-color: #444; margin: 25px 0; }
     <button onclick="leaveRoom()">Leave game</button>
   </div>
 
-  <div class="side-panel">
-    <div id="history"></div>
-    <button id="chatToggle">Switch to chat</button>
+ <div class="side-panel">
+  <div id="history"></div>
+
+  <div id="chatPanel" class="hidden">
+    <div id="chatMessages"></div>
+    <input id="chatInput" type="text" placeholder="Write a message...">
+    <button id="sendChat">Send</button>
   </div>
+
+ <button id="chatToggle" onclick="toggleChat()">Switch to chat</button>
+</div>
 </div>
   </section>
 
@@ -595,7 +602,24 @@ function updateStatus() {
   }
 }
 
-async function leaveRoom() {
+function toggleChat() {
+  const history = document.getElementById("history");
+  const chat = document.getElementById("chatPanel");
+  const button = document.getElementById("chatToggle");
+
+  const showingChat = !chat.classList.contains("hidden");
+
+  if (showingChat) {
+    chat.classList.add("hidden");
+    history.classList.remove("hidden");
+    button.textContent = "Switch to chat";
+  } else {
+    history.classList.add("hidden");
+    chat.classList.remove("hidden");
+    button.textContent = "Show moves";
+  }
+}
+  async function leaveRoom() {
   if (gameChannel) {
     await db.removeChannel(gameChannel);
     gameChannel = null;
