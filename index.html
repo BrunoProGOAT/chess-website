@@ -82,6 +82,27 @@ button:hover { background: #8eae6d; }
 .info { color: #bbb; margin: 15px; }
 .hidden { display: none; }
 hr { border-color: #444; margin: 25px 0; }
+.square {
+  position: relative;
+}
+
+.square[data-file]::after {
+  content: attr(data-file);
+  position: absolute;
+  bottom: 3px;
+  right: 5px;
+  font-size: 11px;
+  color: #555;
+}
+
+.square[data-rank]::before {
+  content: attr(data-rank);
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  font-size: 11px;
+  color: #555;
+}
 </style>
 </head>
 
@@ -397,6 +418,9 @@ function drawBoard() {
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
+
+      if (row === 7) square.dataset.file = "abcdefgh"[col];
+if (col === 0) square.dataset.rank = 8 - row;
 
       if (selected === name) square.classList.add("selected");
       if (possibleMoves.includes(name)) square.classList.add("possible");
