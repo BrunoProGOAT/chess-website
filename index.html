@@ -1212,15 +1212,26 @@ function chooseAvatar(symbol) {
 
   document.getElementById("avatarPicker").classList.add("hidden");
 }
-  document.getElementById("profilePictureInput").addEventListener("change", function(event) {
-  const file = event.target.files[0];
+   .from("avatars")
+    .getPublicUrl(filePath);
 
-  if (file) {
-    const picture = document.getElementById("profilePicture");
-    picture.src = URL.createObjectURL(file);
+  const avatarUrl = urlData.publicUrl;
 
-    document.getElementById("avatarPicker").classList.add("hidden");
+  const { error: updateError } = await db
+    .from("profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", user.id);
+
+  if (updateError) {
+    alert(updateError.message);
+    return;
   }
+
+  profile.avatar_url = avatarUrl;
+  document.getElementById("profilePicture").src = avatarUrl;
+
+  document.getElementById("avatarPicker").classList.add("hidden");
+  alert("Profile picture saved!");
 });
   function showProfile() {
   document.getElementById("accountSection").classList.add("hidden");
@@ -1233,6 +1244,13 @@ function chooseAvatar(symbol) {
   profile?.username || "Your username";
   document.getElementById("profileEmail").textContent =
     user?.email || "Not logged in";
+    const picture = document.getElementById("profilePicture");
+
+if (profile?.avatar_url) {
+  picture.src = profile.avatar_url;
+} else {
+  picture.removeAttribute("src");
+}
 }
 async function start() {
   const { data } = await db.auth.getSession();
