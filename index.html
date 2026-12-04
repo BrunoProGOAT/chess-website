@@ -694,15 +694,23 @@ document.getElementById("history").classList.remove("hidden");
 message("Game ready! Share the room code with your friend.");
 }
 
-function displayChatMessage(msg) {
-  const chatMessages = document.getElementById("chatMessages");
-  const item = document.createElement("div");
+  const username = document.createElement("strong");
+  username.textContent =
+    (data && data.username ? data.username : "Unknown") + " ";
 
-  item.textContent = msg.content;
+  item.appendChild(username);
+  item.appendChild(document.createTextNode(msg.content));
+
   item.style.padding = "8px";
   item.style.marginBottom = "6px";
   item.style.background = "#333";
   item.style.borderRadius = "6px";
+
+  if (msg.user_id === user.id) {
+    item.style.color = "#4ade80";
+  } else {
+    item.style.color = "#f0d9b5";
+  }
 
   chatMessages.appendChild(item);
   chatMessages.scrollTop = chatMessages.scrollHeight;
