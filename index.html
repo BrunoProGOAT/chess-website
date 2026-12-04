@@ -240,6 +240,9 @@ hr { border-color: #444; margin: 25px 0; }
 .sidebar-button:hover {
   background: #262631;
 }
+#status {
+  display: none;
+}
 </style>
 </head>
 
@@ -288,7 +291,6 @@ hr { border-color: #444; margin: 25px 0; }
 
   <section id="gameSection" class="hidden">
     <hr>
-    <div id="roomInfo"></div>
     <div id="status">Waiting for players...</div>
     <div class="game-layout">
  <div class="board-side">
@@ -304,6 +306,8 @@ hr { border-color: #444; margin: 25px 0; }
   </div>
 
  <div class="side-panel">
+       <div id="roomInfo"></div>
+
   <div id="history"></div>
 
   <div id="chatPanel" class="hidden">
