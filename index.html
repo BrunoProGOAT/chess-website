@@ -822,7 +822,23 @@ if (flipBoard) {
         square.appendChild(img);
       }
 
- selected = name;
+ square.draggable = !!piece;
+
+square.ondragstart = (event) => {
+  if (!piece || !currentGame || !user) {
+    event.preventDefault();
+    return;
+  }
+
+  const myColour =
+    currentGame.white_player_id === user.id ? "w" : "b";
+
+  if (game.turn() !== myColour || piece.color !== myColour) {
+    event.preventDefault();
+    return;
+  }
+
+  selected = name;
   possibleMoves = game.moves({
     square: name,
     verbose: true
@@ -841,7 +857,7 @@ square.ondrop = async (event) => {
   await clickSquare(name);
 };
 
-square.onclick = () => clickSquare(name);      board.appendChild(square);
+square.onclick = () => clickSquare(name);
     }
   }
 
