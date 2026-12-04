@@ -885,6 +885,21 @@ if (img) {
   setTimeout(() => dragImage.remove(), 100);
 }
 event.dataTransfer.effectAllowed = "move";
+        requestAnimationFrame(() => {
+  document.querySelectorAll(".square").forEach(s => {
+    s.classList.remove("possible");
+  });
+
+  possibleMoves.forEach(move => {
+    const target = Array.from(document.querySelectorAll(".square"))
+      .find(s =>
+        s.dataset.file === move[0] &&
+        s.dataset.rank === move[1]
+      );
+
+    if (target) target.classList.add("possible");
+  });
+});
         
       };
 
