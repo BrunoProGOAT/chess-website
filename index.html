@@ -1120,6 +1120,7 @@ function toggleChat() {
     button.style.transform = "translateY(10px)";
   }
 }
+  async function leaveRoom() {
   if (gameChannel) {
     await db.removeChannel(gameChannel);
     gameChannel = null;
