@@ -921,6 +921,7 @@ async function saveMove() {
 }
 
 function updateStatus() {
+  if (!currentGame || !user) return;
   const status = document.getElementById("status");
 
   if (!currentGame.black_player_id) {
