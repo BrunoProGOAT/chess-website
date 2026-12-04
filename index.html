@@ -694,9 +694,15 @@ document.getElementById("history").classList.remove("hidden");
 message("Game ready! Share the room code with your friend.");
 }
 
-  const username = document.createElement("strong");
-  username.textContent =
-    (data && data.username ? data.username : "Unknown") + " ";
+ const { data } = await db
+  .from("profiles")
+  .select("username")
+  .eq("id", msg.user_id)
+  .single();
+
+const username = document.createElement("strong");
+username.textContent =
+  (data?.username || "Unknown") + " ";
 
   item.appendChild(username);
   item.appendChild(document.createTextNode(msg.content));
