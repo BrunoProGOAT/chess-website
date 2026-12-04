@@ -700,33 +700,41 @@ function displayChatMessage(msg) {
   board.innerHTML = "";
 
   const position = game.board();
+  const flipBoard =
+    currentGame && user &&
+    currentGame.black_player_id === user.id;
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
+      const actualRow = flipBoard ? 7 - row : row;
+      const actualCol = flipBoard ? 7 - col : col;
+
       const square = document.createElement("div");
-      const name = "abcdefgh"[col] + (8 - row);
+      const name =
+        "abcdefgh"[actualCol] + (8 - actualRow);
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
 
-      if (row === 7) square.dataset.file = "abcdefgh"[col];
-if (col === 0) square.dataset.rank = 8 - row;
+      if (row === 7) square.dataset.file = "abcdefgh"[actualCol];
+      if (col === 0) square.dataset.rank = 8 - actualRow;
 
       if (selected === name) square.classList.add("selected");
       if (possibleMoves.includes(name)) square.classList.add("possible");
 
-      const piece = position[row][col];
+      const piece = position[actualRow][actualCol];
+
       if (piece && piece.color === "b") {
-  square.classList.add("black-piece");
-}
+        square.classList.add("black-piece");
+      }
 
       if (piece) {
-       const img = document.createElement("img");
-img.src = `https://lichess1.org/assets/piece/cburnett/${piece.color === "w" ? "w" : "b"}${piece.type.toUpperCase()}.svg`;
-img.style.width = "90%";
-img.style.height = "90%";
-img.draggable = false;
-square.appendChild(img);
+        const img = document.createElement("img");
+        img.src = `https://lichess1.org/assets/piece/cburnett/${piece.color === "w" ? "w" : "b"}${piece.type.toUpperCase()}.svg`;
+        img.style.width = "90%";
+        img.style.height = "90%";
+        img.draggable = false;
+        square.appendChild(img);
       }
 
       square.onclick = () => clickSquare(name);
