@@ -865,6 +865,7 @@ square.onclick = () => clickSquare(name);
 
   document.getElementById("history").textContent =
     "Moves: " + (game.history().join(" ") || "No moves yet");
+    }
 
 async function clickSquare(name) {
   if (!currentGame || game.game_over()) return;
