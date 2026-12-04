@@ -377,6 +377,36 @@ max-width: 950px;
   box-sizing: border-box;
 }
 
+#avatarPicker {
+  margin: 20px auto;
+  padding: 20px;
+  background: #262626;
+  border: 1px solid #c9b99a;
+  border-radius: 12px;
+  max-width: 500px;
+}
+
+#avatarOptions {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+#avatarOptions button {
+  aspect-ratio: 1;
+  font-size: 42px;
+  color: #f0e6d2;
+  background: #383838;
+  border: 1px solid #c9b99a;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#avatarOptions button:hover {
+  background: #514936;
+  transform: scale(1.05);
+}
 </style>
 </head>
 
@@ -419,11 +449,30 @@ max-width: 950px;
   <div class="profile-layout">
 
     <div class="profile-column">
-      <div class="profile-picture-container">
-        <img id="profilePicture" alt="Profile picture">
-      </div>
-      <input type="file" id="profilePictureInput" accept="image/*">
-    </div>
+     <div class="profile-picture-container" onclick="openAvatarPicker()">
+  <img id="profilePicture" alt="Profile picture">
+  <div class="picture-overlay">Change picture</div>
+</div>
+<input type="file" id="profilePictureInput" accept="image/*" hidden>
+
+<div id="avatarPicker" class="hidden">
+  <h3>Choose your profile picture</h3>
+  <div id="avatarOptions">
+    <button onclick="chooseAvatar('♞')">♞</button>
+    <button onclick="chooseAvatar('♟')">♟</button>
+    <button onclick="chooseAvatar('♜')">♜</button>
+    <button onclick="chooseAvatar('♛')">♛</button>
+    <button onclick="chooseAvatar('♚')">♚</button>
+    <button onclick="chooseAvatar('♝')">♝</button>
+    <button onclick="chooseAvatar('♘')">♘</button>
+    <button onclick="chooseAvatar('♙')">♙</button>
+    <button onclick="chooseAvatar('♖')">♖</button>
+    <button onclick="chooseAvatar('♕')">♕</button>
+  </div>
+  <button onclick="document.getElementById('profilePictureInput').click()">
+    Upload your own image
+  </button>
+</div>    </div>
 
     <div class="profile-column profile-options">
       <h3>Account details</h3>
