@@ -248,6 +248,26 @@ hr { border-color: #444; margin: 25px 0; }
   flex-shrink: 0;
   transform: translateY(-50px);
 }
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  align-items: center;
+}
+
+#chatInput {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#sendChat {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -311,14 +331,17 @@ hr { border-color: #444; margin: 25px 0; }
   </div>
 
  <div class="side-panel">
-       <div id="roomInfo"></div>
+  <div id="roomInfo"></div>
 
   <div id="history"></div>
 
- <div id="chatPanel" class="hidden">
-  <div id="chatMessages"></div>
+  <div id="chatPanel" class="hidden">
+    <div id="chatMessages"></div>
+  </div>
 
-  <div class="chat-input-row">
+  <button id="chatToggle" onclick="toggleChat()">Switch to chat</button>
+
+  <div id="chatInputRow" class="chat-input-row hidden">
     <input id="chatInput" type="text" placeholder="Write a message...">
     <button id="sendChat" title="Send message">➤</button>
   </div>
@@ -862,20 +885,21 @@ function toggleChat() {
   const history = document.getElementById("history");
   const chat = document.getElementById("chatPanel");
   const button = document.getElementById("chatToggle");
+  const inputRow = document.getElementById("chatInputRow");
 
   const showingChat = !chat.classList.contains("hidden");
 
   if (showingChat) {
     chat.classList.add("hidden");
     history.classList.remove("hidden");
+    inputRow.classList.add("hidden");
     button.textContent = "Switch to chat";
   } else {
     history.classList.add("hidden");
     chat.classList.remove("hidden");
+    inputRow.classList.remove("hidden");
     button.textContent = "Show moves";
   }
-
-  button.style.top = "0px";
 }
   async function leaveRoom() {
   if (gameChannel) {
