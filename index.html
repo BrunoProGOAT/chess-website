@@ -127,6 +127,12 @@ button:hover { background: #8eae6d; }
 hr { border-color: #444; margin: 25px 0; }
 .square {
   position: relative;
+  box-sizing: border-box;
+}
+
+.square.possible {
+  outline: 4px solid #d3d3d3 !important;
+  outline-offset: -5px;
 }
 
 .square[data-file]::after {
