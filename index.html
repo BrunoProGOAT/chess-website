@@ -857,8 +857,14 @@ possibleMoves.forEach(move => {
   if (target) target.classList.add("possible");
 });
 
-        event.dataTransfer.setData("text/plain", name);
-        event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", name);
+
+const img = square.querySelector("img");
+if (img) {
+  event.dataTransfer.setDragImage(img, 20, 20);
+}
+
+event.dataTransfer.effectAllowed = "move";
         
       };
 
