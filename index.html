@@ -1150,7 +1150,7 @@ function toggleChat() {
   document.getElementById("profileSection").classList.remove("hidden");
 
   document.getElementById("profileUsername").textContent =
-  document.getElementById("newUsername").value || "Your username";
+  profile?.username || "Your username";
   document.getElementById("profileEmail").textContent =
     user?.email || "Not logged in";
 }
