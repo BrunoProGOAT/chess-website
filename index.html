@@ -775,19 +775,23 @@ async function loadChatMessages() {
   board.innerHTML = "";
 
   const position = game.board();
+
   const flipBoard =
     currentGame && user &&
     currentGame.black_player_id === user.id;
-    const blackName = document.getElementById("blackPlayerName");
-const whiteName = document.getElementById("whitePlayerName");
 
-if (flipBoard) {
-  board.parentElement.insertBefore(whiteName, board);
-  board.parentElement.insertBefore(blackName, board.nextSibling);
-} else {
-  board.parentElement.insertBefore(blackName, board);
-  board.parentElement.insertBefore(whiteName, board.nextSibling);
-}
+  const blackName = document.getElementById("blackPlayerName");
+  const whiteName = document.getElementById("whitePlayerName");
+
+  if (blackName && whiteName) {
+    if (flipBoard) {
+      board.parentElement.insertBefore(whiteName, board);
+      board.parentElement.insertBefore(blackName, board.nextSibling);
+    } else {
+      board.parentElement.insertBefore(blackName, board);
+      board.parentElement.insertBefore(whiteName, board.nextSibling);
+    }
+  }
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
@@ -795,8 +799,7 @@ if (flipBoard) {
       const actualCol = flipBoard ? 7 - col : col;
 
       const square = document.createElement("div");
-      const name =
-        "abcdefgh"[actualCol] + (8 - actualRow);
+      const name = "abcdefgh"[actualCol] + (8 - actualRow);
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
@@ -822,42 +825,44 @@ if (flipBoard) {
         square.appendChild(img);
       }
 
- square.draggable = !!piece;
+      square.draggable = !!piece;
 
-square.ondragstart = (event) => {
-  if (!piece || !currentGame || !user) {
-    event.preventDefault();
-    return;
-  }
+      square.ondragstart = (event) => {
+        if (!event || !event.dataTransfer || !piece || !currentGame || !user) {
+          if (event) event.preventDefault();
+          return;
+        }
 
-  const myColour =
-    currentGame.white_player_id === user.id ? "w" : "b";
+        const myColour =
+          currentGame.white_player_id === user.id ? "w" : "b";
 
-  if (game.turn() !== myColour || piece.color !== myColour) {
-    event.preventDefault();
-    return;
-  }
+        if (game.turn() !== myColour || piece.color !== myColour) {
+          event.preventDefault();
+          return;
+        }
 
-  selected = name;
-  possibleMoves = game.moves({
-    square: name,
-    verbose: true
-  }).map(move => move.to);
+        selected = name;
+        possibleMoves = game.moves({
+          square: name,
+          verbose: true
+        }).map(move => move.to);
 
-  event.dataTransfer.setData("text/plain", name);
-  event.dataTransfer.effectAllowed = "move";
-};
+        event.dataTransfer.setData("text/plain", name);
+        event.dataTransfer.effectAllowed = "move";
+      };
 
-square.ondragover = (event) => {
-  event.preventDefault();
-};
+      square.ondragover = (event) => {
+        event.preventDefault();
+      };
 
-square.ondrop = async (event) => {
-  event.preventDefault();
-  await clickSquare(name);
-};
+      square.ondrop = async (event) => {
+        event.preventDefault();
+        await clickSquare(name);
+      };
 
-square.onclick = () => clickSquare(name);
+      square.onclick = () => clickSquare(name);
+
+      board.appendChild(square);
     }
   }
 
@@ -865,8 +870,7 @@ square.onclick = () => clickSquare(name);
 
   document.getElementById("history").textContent =
     "Moves: " + (game.history().join(" ") || "No moves yet");
-    }
-
+}
 async function clickSquare(name) {
   if (!currentGame || game.game_over()) return;
 
