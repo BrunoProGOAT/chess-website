@@ -385,23 +385,29 @@ hr { border-color: #444; margin: 25px 0; }
 <section id="profileSection" class="hidden">
   <h1>Your Profile</h1>
 
-  <div class="profile-picture-container">
-    <img id="profilePicture" alt="Profile picture">
+  <div class="profile-layout">
+
+    <div class="profile-column">
+      <div class="profile-picture-container">
+        <img id="profilePicture" alt="Profile picture">
+      </div>
+      <input type="file" id="profilePictureInput" accept="image/*">
+    </div>
+
+    <div class="profile-column profile-options">
+      <h3>Account details</h3>
+      <p>Username: <span id="profileUsername"></span></p>
+      <p>Email: <span id="profileEmail"></span></p>
+    </div>
+
+    <div class="profile-column">
+      <h3>Change username</h3>
+      <input id="newUsername" placeholder="Choose a username">
+      <button onclick="saveUsername()">Save username</button>
+    </div>
+
   </div>
-
-  <input type="file" id="profilePictureInput" accept="image/*">
-
-  <div class="profile-options">
-    <h3>Account details</h3>
-    <p>Username: <span id="profileUsername"></span></p>
-    <p>Email: <span id="profileEmail"></span></p>
-  </div>
-
-  <h3>Change username</h3>
-  <input id="newUsername" placeholder="Choose a username">
-  <button onclick="saveUsername()">Save username</button>
 </section>
-
   <section id="roomSection" class="hidden">
     <hr>
     <h2>Play online</h2>
