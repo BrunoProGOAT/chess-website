@@ -369,6 +369,27 @@ hr { border-color: #444; margin: 25px 0; }
   width: 100%;
   box-sizing: border-box;
 }
+max-width: 950px;
+  margin: 30px auto;
+  padding: 30px;
+  background: #262626;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.profile-column {
+  flex: 1;
+  min-width: 0;
+  max-width: 280px;
+  text-align: center;
+}
+
+.profile-options {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-sizing: border-box;
+}
 </style>
 </head>
 
@@ -1141,8 +1162,7 @@ if (chatChannel) {
   document.getElementById("profileSection").classList.remove("hidden");
 
   document.getElementById("profileUsername").textContent =
-    document.getElementById("username").value || "Your username";
-
+  document.getElementById("newUsername").value || "Your username";
   document.getElementById("profileEmail").textContent =
     user?.email || "Not logged in";
 }
