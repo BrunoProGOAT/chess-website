@@ -200,16 +200,40 @@ hr { border-color: #444; margin: 25px 0; }
 .sidebar-logo {
   margin-top: 15px;
 }
+.sidebar-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 35px;
+  padding: 10px 15px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #f0e6d2;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-button:hover {
+  background: #262631;
+}
 </style>
 </head>
 
 <body>
   <aside id="sidebar">
-  <div class="sidebar-logo">
-    <div class="logo-knight">♞</div>
-    <div class="logo-name">KNIGHTLY</div>
-  </div>
-</aside>
+    <div class="sidebar-logo">
+      <div class="logo-knight">♞</div>
+      <div class="logo-name">KNIGHTLY</div>
+    </div>
+
+    <button class="sidebar-button">
+      <span>⌂</span>
+      Home
+    </button>
+  </aside>
 
 
 <div class="container">
