@@ -1120,22 +1120,22 @@ function toggleChat() {
     button.style.transform = "translateY(10px)";
   }
 }
-  async function leaveRoom() {
   if (gameChannel) {
     await db.removeChannel(gameChannel);
     gameChannel = null;
   }
-    
-if (chatChannel) {
-  await db.removeChannel(chatChannel);
-  chatChannel = null;
-}
-    
+
+  if (chatChannel) {
+    await db.removeChannel(chatChannel);
+    chatChannel = null;
+  }
+
   currentGame = null;
   selected = null;
   possibleMoves = [];
 
   document.getElementById("gameSection").classList.add("hidden");
+  document.getElementById("profileSection").classList.add("hidden");
 
   if (profile) {
     document.getElementById("roomSection").classList.remove("hidden");
