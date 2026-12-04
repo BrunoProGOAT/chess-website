@@ -463,8 +463,7 @@ async function openGame(row) {
   const { data: profiles, error: profileError } = await db
   .from("profiles")
   .select("id, username")
-  .in("id", [row.white_player_id, row.black_player_id]);
-
+.in("id", [row.white_player_id, row.black_player_id].filter(Boolean));
 if (profileError) {
   console.error("Could not load player names:", profileError);
 }
