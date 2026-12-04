@@ -852,9 +852,7 @@ async function loadChatMessages() {
           square: name,
           verbose: true
         }).map(move => move.to);
-        document.querySelectorAll(".square").forEach(s => {
-  s.classList.remove("possible");
-});
+        
 
 possibleMoves.forEach(move => {
   const targetSquare = Array.from(
