@@ -1096,21 +1096,11 @@ if (chatChannel) {
     document.getElementById("roomSection").classList.remove("hidden");
   }
 }
-  function showProfile() {
+ function showProfile() {
   document.getElementById("accountSection").classList.add("hidden");
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("gameSection").classList.add("hidden");
-  document.getElementById("profileSection").classList.remove("hidden");
 
-  document.getElementById("profileUsername").textContent =
-    document.getElementById("username").value || "Your username";
-
-  document.getElementById("profileEmail").textContent =
-    user?.email || "Not logged in";
-}
-function showProfile() {
-  document.getElementById("gameSection").classList.add("hidden");
-  document.getElementById("createJoinSection").classList.add("hidden");
   document.getElementById("profileSection").classList.remove("hidden");
 
   document.getElementById("profileUsername").textContent =
