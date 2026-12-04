@@ -501,9 +501,31 @@ document.getElementById("whitePlayerName").textContent =
       schema: "public",
       table: "games",
       filter: "id=eq." + row.id
-    }, payload => {
-      if (payload.new && payload.new.board) {
+  }, async payload => {
+      if (payload.new) {
         currentGame = payload.new;
+
+        const { data: profiles } = await db
+          .from("profiles")
+          .select("id, username")
+          .in("id", [currentGame.white_player_id, currentGame.black_player_id].filter(Boolean));
+
+        const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
+        const whiteProfile = profiles?.find(p => p.id === currentGame.white_player_id);
+
+        document.getElementById("blackPlayerName").textContent =
+          blackProfile?.username || "Black player";
+
+        document.getElementById("whitePlayerName").textContent =
+          whiteProfile?.username || "White player";
+
+        if (payload.new.board) {
+          game.load(payload.new.board);
+          selected = null;
+          possibleMoves = [];
+          drawBoard();
+        }
+      }
         game.load(payload.new.board);
         selected = null;
         possibleMoves = [];
