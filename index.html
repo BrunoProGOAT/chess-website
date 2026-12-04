@@ -643,7 +643,7 @@ function updateAccountUI() {
 async function loadProfile() {
   const { data, error } = await db
     .from("profiles")
-    .select("id, username")
+    .select("id, username, avatar_url")
     .eq("id", user.id)
     .maybeSingle();
 
