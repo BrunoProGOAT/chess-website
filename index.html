@@ -860,10 +860,22 @@ possibleMoves.forEach(move => {
       event.dataTransfer.setData("text/plain", name);
 
 const img = square.querySelector("img");
-if (img) {
-  event.dataTransfer.setDragImage(img, 20, 20);
-}
 
+if (img) {
+  const dragImage = img.cloneNode(true);
+
+  dragImage.style.width = "60px";
+  dragImage.style.height = "60px";
+  dragImage.style.position = "fixed";
+  dragImage.style.left = "-200px";
+  dragImage.style.top = "-200px";
+
+  document.body.appendChild(dragImage);
+
+  event.dataTransfer.setDragImage(dragImage, 30, 30);
+
+  setTimeout(() => dragImage.remove(), 100);
+}
 event.dataTransfer.effectAllowed = "move";
         
       };
