@@ -1212,27 +1212,8 @@ function chooseAvatar(symbol) {
 
   document.getElementById("avatarPicker").classList.add("hidden");
 }
-   .from("avatars")
-    .getPublicUrl(filePath);
-
-  const avatarUrl = urlData.publicUrl;
-
-  const { error: updateError } = await db
-    .from("profiles")
-    .update({ avatar_url: avatarUrl })
-    .eq("id", user.id);
-
-  if (updateError) {
-    alert(updateError.message);
-    return;
-  }
-
-  profile.avatar_url = avatarUrl;
-  document.getElementById("profilePicture").src = avatarUrl;
-
-  document.getElementById("avatarPicker").classList.add("hidden");
-  alert("Profile picture saved!");
-});
+   
+    
   function showProfile() {
   document.getElementById("accountSection").classList.add("hidden");
   document.getElementById("roomSection").classList.add("hidden");
