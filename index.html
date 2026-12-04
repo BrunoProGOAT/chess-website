@@ -1212,6 +1212,53 @@ function chooseAvatar(symbol) {
 
   document.getElementById("avatarPicker").classList.add("hidden");
 }
+document.getElementById("profilePictureInput").addEventListener("change", async function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("Image must be smaller than 5 MB.");
+    return;
+  }
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const filePath = user.id + "/avatar." + extension;
+
+  const { error: uploadError } = await db.storage
+    .from("avatars")
+    .upload(filePath, file, {
+      upsert: true,
+      contentType: file.type
+    });
+
+  if (uploadError) {
+    alert(uploadError.message);
+    return;
+  }
+
+  const { data: urlData } = db.storage
+    .from("avatars")
+    .getPublicUrl(filePath);
+
+  const avatarUrl = urlData.publicUrl;
+
+  const { error: updateError } = await db
+    .from("profiles")
+    .update({ avatar_url: avatarUrl })
+    .eq("id", user.id);
+
+  if (updateError) {
+    alert(updateError.message);
+    return;
+  }
+
+  profile.avatar_url = avatarUrl;
+  document.getElementById("profilePicture").src = avatarUrl;
+  document.getElementById("avatarPicker").classList.add("hidden");
+
+  alert("Profile picture saved!");
+});
    
     
   function showProfile() {
