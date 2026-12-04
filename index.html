@@ -495,44 +495,39 @@ document.getElementById("whitePlayerName").textContent =
 
   drawBoard();
 
-  gameChannel = db.channel("game-" + row.id)
-    .on("postgres_changes", {
-      event: "UPDATE",
-      schema: "public",
-      table: "games",
-      filter: "id=eq." + row.id
+ gameChannel = db.channel("game-" + row.id)
+  .on("postgres_changes", {
+    event: "UPDATE",
+    schema: "public",
+    table: "games",
+    filter: "id=eq." + row.id
   }, async payload => {
-      if (payload.new) {
-        currentGame = payload.new;
+    if (payload.new) {
+      currentGame = payload.new;
 
-        const { data: profiles } = await db
-          .from("profiles")
-          .select("id, username")
-          .in("id", [currentGame.white_player_id, currentGame.black_player_id].filter(Boolean));
+      const { data: profiles } = await db
+        .from("profiles")
+        .select("id, username")
+        .in("id", [currentGame.white_player_id, currentGame.black_player_id].filter(Boolean));
 
-        const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
-        const whiteProfile = profiles?.find(p => p.id === currentGame.white_player_id);
+      const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
+      const whiteProfile = profiles?.find(p => p.id === currentGame.white_player_id);
 
-        document.getElementById("blackPlayerName").textContent =
-          blackProfile?.username || "Black player";
+      document.getElementById("blackPlayerName").textContent =
+        blackProfile?.username || "Black player";
 
-        document.getElementById("whitePlayerName").textContent =
-          whiteProfile?.username || "White player";
+      document.getElementById("whitePlayerName").textContent =
+        whiteProfile?.username || "White player";
 
-        if (payload.new.board) {
-          game.load(payload.new.board);
-          selected = null;
-          possibleMoves = [];
-          drawBoard();
-        }
-      }
+      if (payload.new.board) {
         game.load(payload.new.board);
         selected = null;
         possibleMoves = [];
         drawBoard();
       }
-    })
-    .subscribe();
+    }
+  })
+  .subscribe();
 chatChannel = db.channel("chat-" + row.id)
   .on("postgres_changes", {
     event: "INSERT",
