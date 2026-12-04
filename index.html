@@ -165,8 +165,14 @@ hr { border-color: #444; margin: 25px 0; }
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
-
+  #history,
+#chatMessages {
+  min-height: 0;
+  overflow-y: auto;
+  flex: 1;
+}
 #history {
   min-height: 400px;
   overflow-y: auto;
