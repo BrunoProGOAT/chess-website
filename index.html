@@ -806,6 +806,7 @@ async function loadChatMessages() {
 
       const square = document.createElement("div");
       const name = "abcdefgh"[actualCol] + (8 - actualRow);
+      square.dataset.square = name;
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
@@ -855,14 +856,9 @@ async function loadChatMessages() {
         
 
 possibleMoves.forEach(move => {
-  const targetSquare = Array.from(
-    document.querySelectorAll(".square")
-  ).find(s => {
-    const actualFile = s.dataset.file;
-    const actualRank = s.dataset.rank;
-
-    return actualFile === move[0] && actualRank === move[1];
-  });
+  const targetSquare = document.querySelector(
+    `.square[data-square="${move}"]`
+  );
 
   if (targetSquare) {
     targetSquare.classList.add("possible");
@@ -889,21 +885,7 @@ if (img) {
   setTimeout(() => dragImage.remove(), 100);
 }
 event.dataTransfer.effectAllowed = "move";
-        requestAnimationFrame(() => {
-  document.querySelectorAll(".square").forEach(s => {
-    s.classList.remove("possible");
-  });
-
-  possibleMoves.forEach(move => {
-    const target = Array.from(document.querySelectorAll(".square"))
-      .find(s =>
-        s.dataset.file === move[0] &&
-        s.dataset.rank === move[1]
-      );
-
-    if (target) target.classList.add("possible");
-  });
-});
+        
         
       };
 
