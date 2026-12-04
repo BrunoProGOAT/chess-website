@@ -184,10 +184,32 @@ hr { border-color: #444; margin: 25px 0; }
   color: white;
   font-weight: bold;
 }
+#sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 220px;
+  height: 100vh;
+  background: #11121a;
+  border-right: 1px solid #34343d;
+  box-sizing: border-box;
+  padding: 20px 10px;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  margin-top: 15px;
+}
 </style>
 </head>
 
 <body>
+  <aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-knight">♞</div>
+    <div class="logo-name">KNIGHTLY</div>
+  </div>
+</aside>
 <header>
   <div class="logo-knight">♞</div>
   <div class="logo-name">KNIGHTLY</div>
