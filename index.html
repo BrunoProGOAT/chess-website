@@ -851,10 +851,18 @@ async function loadChatMessages() {
 });
 
 possibleMoves.forEach(move => {
-  const target = Array.from(document.querySelectorAll(".square"))
-    .find(s => s.dataset.file === move[0] && s.dataset.rank === move[1]);
+  const targetSquare = Array.from(
+    document.querySelectorAll(".square")
+  ).find(s => {
+    const actualFile = s.dataset.file;
+    const actualRank = s.dataset.rank;
 
-  if (target) target.classList.add("possible");
+    return actualFile === move[0] && actualRank === move[1];
+  });
+
+  if (targetSquare) {
+    targetSquare.classList.add("possible");
+  }
 });
 
       event.dataTransfer.setData("text/plain", name);
