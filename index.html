@@ -468,8 +468,12 @@ async function openGame(row) {
 if (profileError) {
   console.error("Could not load player names:", profileError);
 }
-  console.log("Profiles result:", profiles, profileError);
-
+console.log("Profile error details:", {
+  message: profileError?.message,
+  code: profileError?.code,
+  details: profileError?.details,
+  hint: profileError?.hint
+});
 const blackProfile = profiles?.find(p => p.id === row.black_player_id);
 const whiteProfile = profiles?.find(p => p.id === row.white_player_id);
 
