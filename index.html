@@ -246,6 +246,7 @@ hr { border-color: #444; margin: 25px 0; }
 #chatToggle {
   margin-top: auto;
   flex-shrink: 0;
+  transform: translateY(-50px);
 
 }
 .chat-input-row {
@@ -898,7 +899,7 @@ function toggleChat() {
     chat.classList.remove("hidden");
     inputRow.classList.remove("hidden");
     button.textContent = "Show moves";
-    button.style.transform = "translateY(-20px)";
+    button.style.transform = "translateY(0px)";
   }
 }
   async function leaveRoom() {
