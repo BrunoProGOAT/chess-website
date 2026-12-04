@@ -703,6 +703,16 @@ function displayChatMessage(msg) {
   const flipBoard =
     currentGame && user &&
     currentGame.black_player_id === user.id;
+    const blackName = document.getElementById("blackPlayerName");
+const whiteName = document.getElementById("whitePlayerName");
+
+if (flipBoard) {
+  board.parentElement.insertBefore(whiteName, board);
+  board.parentElement.insertBefore(blackName, board.nextSibling);
+} else {
+  board.parentElement.insertBefore(blackName, board);
+  board.parentElement.insertBefore(whiteName, board.nextSibling);
+}
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
