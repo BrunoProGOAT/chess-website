@@ -849,6 +849,11 @@ async function loadChatMessages() {
 
         event.dataTransfer.setData("text/plain", name);
         event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setDragImage(
+  document.createElement("canvas"),
+  0,
+  0
+);
       };
 
       square.ondragover = (event) => {
