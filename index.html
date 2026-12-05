@@ -1753,6 +1753,7 @@ if (profile?.avatar_url) {
 
   document.getElementById("friendsSection").classList.remove("hidden");
     loadFriendRequests();
+    loadFriends();
 }
   async function loadFriendRequests() {
     const list = document.getElementById("friendRequestsList");
@@ -1800,6 +1801,56 @@ const { data: senders, error: senderError } = await db
 
   list.appendChild(item);
 });
+}
+  async function loadFriends() {
+  const list = document.getElementById("friendsList");
+  list.textContent = "Loading friends...";
+
+  const { data: requests, error } = await db
+    .from("friend_requests")
+    .select("sender_id, receiver_id")
+    .eq("status", "accepted")
+    .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  if (!requests || requests.length === 0) {
+    list.textContent = "You don't have any friends yet.";
+    return;
+  }
+
+  const friendIds = requests.map(request =>
+    request.sender_id === user.id
+      ? request.receiver_id
+      : request.sender_id
+  );
+
+  const { data: friends, error: friendsError } = await db
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .in("id", friendIds);
+
+  if (friendsError) {
+    list.textContent = friendsError.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  friends.forEach(friend => {
+    const item = document.createElement("div");
+    item.className = "friend-card";
+
+    item.innerHTML = `
+      <img class="friend-avatar" src="${friend.avatar_url || ''}" alt="Profile picture">
+      <h3>${friend.username}</h3>
+    `;
+
+    list.appendChild(item);
+  });
 }
   async function acceptFriendRequest(requestId) {
   const { error } = await db
