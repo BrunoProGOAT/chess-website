@@ -1213,6 +1213,7 @@ function chooseAvatar(symbol) {
   document.getElementById("avatarPicker").classList.add("hidden");
 }
 document.getElementById("profilePictureInput").addEventListener("change", async function(event) {
+  alert("Upload button detected!");
   const file = event.target.files[0];
 
   if (!file) return;
