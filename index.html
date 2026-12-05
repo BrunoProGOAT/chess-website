@@ -899,7 +899,7 @@ async function openGame(row) {
   currentGame = row;
   const { data: profiles, error: profileError } = await db
   .from("profiles")
-  .select("id, username")
+  .select("id, username, avatar_url")
 .in("id", [row.white_player_id, row.black_player_id].filter(Boolean));
 if (profileError) {
   console.error("Could not load player names:", profileError);
@@ -951,7 +951,7 @@ document.getElementById("whitePlayerName").innerHTML =
 
       const { data: profiles } = await db
         .from("profiles")
-        .select("id, username")
+        .select("id, username, avatar_url")
         .in("id", [currentGame.white_player_id, currentGame.black_player_id].filter(Boolean));
 
       const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
