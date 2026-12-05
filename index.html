@@ -123,7 +123,29 @@ button:hover { background: #8eae6d; }
   overflow-wrap: anywhere;
 }
 .info { color: #bbb; margin: 15px; }
-.hidden { display: none; }
+.move-row {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  padding: 8px 0;
+  border-bottom: 1px solid #444;
+}
+
+.move-number {
+  color: #999;
+  width: 20px;
+}
+
+.white-move {
+  color: #d1d5db;
+  font-weight: bold;
+}
+
+.black-move {
+  color: #86efac;
+  font-weight: bold;
+}
+  .hidden { display: none; }
 hr { border-color: #444; margin: 25px 0; }
 .square {
   position: relative;
@@ -1064,8 +1086,43 @@ event.dataTransfer.effectAllowed = "move";
 
   updateStatus();
 
-  document.getElementById("history").textContent =
-    "Moves: " + (game.history().join(" ") || "No moves yet");
+  const history = game.history({ verbose: true });
+const historyBox = document.getElementById("history");
+
+historyBox.innerHTML = "<strong>Moves</strong>";
+
+if (history.length === 0) {
+  historyBox.innerHTML += "<div>No moves yet</div>";
+} else {
+  for (let i = 0; i < history.length; i += 2) {
+    const row = document.createElement("div");
+    row.className = "move-row";
+
+    const number = Math.floor(i / 2) + 1;
+    row.innerHTML = `<span class="move-number">${number}.</span>`;
+
+    [history[i], history[i + 1]].forEach((move, index) => {
+      if (!move) return;
+
+      const colour = index === 0 ? "white-move" : "black-move";
+      const piece = {
+        p: "♟", n: "♞", b: "♝",
+        r: "♜", q: "♛", k: "♚"
+      }[move.piece];
+
+      const symbol = index === 0
+        ? piece.toUpperCase()
+        : piece;
+
+      row.innerHTML += `
+        <span class="${colour}">
+          ${symbol} ${move.san}
+        </span>`;
+    });
+
+    historyBox.appendChild(row);
+  }
+}
 }
 async function clickSquare(name) {
   if (!currentGame || game.game_over()) return;
