@@ -530,25 +530,60 @@ game-board-area #board {
   align-items: center;
   gap: 10px;
 }
+#sidebar {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-account {
+  margin-top: auto;
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #444;
+  color: white;
+}
+
+#sidebarAvatar {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+#sidebarUsername {
+  font-size: 14px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 </style>
 </head>
 
 <body>
-  <aside id="sidebar">
-    <div class="sidebar-logo">
-      <div class="logo-knight">♞</div>
-      <div class="logo-name">KNIGHTLY</div>
-    </div>
+ <aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-knight">♞</div>
+    <div class="logo-name">KNIGHTLY</div>
+  </div>
 
-   <button class="sidebar-button" onclick="leaveRoom()">
-  <span>⌂</span>
-  Home
-</button>
-    <button class="sidebar-button" onclick="showProfile()">
-  <span>♙</span>
-  Profile
-</button>
-  </aside>
+  <button class="sidebar-button" onclick="leaveRoom()">
+    <span>⌂</span>
+    Home
+  </button>
+
+  <button class="sidebar-button" onclick="showProfile()">
+    <span>♙</span>
+    Profile
+  </button>
+
+  <div class="sidebar-account">
+    <img id="sidebarAvatar" alt="Profile picture">
+    <span id="sidebarUsername">Username</span>
+  </div>
+</aside>
 
 
 <div class="container">
@@ -781,6 +816,19 @@ function updateAccountUI() {
   document.getElementById("accountSection").classList.toggle("hidden", !!user);
   document.getElementById("roomSection").classList.toggle("hidden", !profile);
   document.getElementById("profileSection").classList.toggle("hidden", !user || !!profile);
+
+  const sidebarAvatar = document.getElementById("sidebarAvatar");
+  const sidebarUsername = document.getElementById("sidebarUsername");
+
+  if (profile) {
+    sidebarUsername.textContent = profile.username || "Player";
+
+    if (profile.avatar_url) {
+      sidebarAvatar.src = profile.avatar_url;
+    } else {
+      sidebarAvatar.removeAttribute("src");
+    }
+  }
 }
 
 async function loadProfile() {
@@ -801,10 +849,7 @@ async function loadProfile() {
     const suggested = user.user_metadata?.username || "";
     document.getElementById("newUsername").value = suggested;
     message("Choose your username to finish setting up your account.");
-  } else {
-    message("Logged in as " + profile.username);
-  }
-
+  } 
   updateAccountUI();
 }
 
