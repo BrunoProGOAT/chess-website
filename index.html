@@ -852,6 +852,11 @@ grid-template-columns: 1fr !important;
   font-size: 24px;
   font-weight: bold;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
 }
 
 .invite-accept {
@@ -864,8 +869,8 @@ grid-template-columns: 1fr !important;
 
 .invite-close {
   position: absolute;
-  top: 8px;
-  right: 10px;
+ top: 3px;
+  right: 3px;
   background: none;
   border: none;
   color: #999;
@@ -2120,17 +2125,44 @@ const { data: senders, error: senderError } = await db
   async function inviteFriendToGame(friendId) {
   if (!currentGame || !user) return;
 
-  const { error } = await db
+  const { data: existing } = await db
     .from("game_invites")
-    .insert({
-      game_id: currentGame.id,
-      sender_id: user.id,
-      receiver_id: friendId
-    });
+    .select("id, status")
+    .eq("game_id", currentGame.id)
+    .eq("receiver_id", friendId)
+    .maybeSingle();
 
-  if (error) {
-    message(error.message);
-    return;
+  if (existing) {
+    if (existing.status === "pending") {
+      message("You've already invited this friend!");
+      return;
+    }
+
+    const { error } = await db
+      .from("game_invites")
+      .update({
+        status: "pending",
+        sender_id: user.id
+      })
+      .eq("id", existing.id);
+
+    if (error) {
+      message(error.message);
+      return;
+    }
+  } else {
+    const { error } = await db
+      .from("game_invites")
+      .insert({
+        game_id: currentGame.id,
+        sender_id: user.id,
+        receiver_id: friendId
+      });
+
+    if (error) {
+      message(error.message);
+      return;
+    }
   }
 
   message("Game invitation sent!");
