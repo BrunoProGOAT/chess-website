@@ -627,10 +627,12 @@ game-board-area #board {
 }
 
 #friendRequestsList {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+ display: grid !important;
+grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 15px;
+  width: 100%;
   margin-top: 20px;
+  justify-items: stretch;
 }
   #friendRequestsList .friend-card h3 {
   font-size: 14px;
