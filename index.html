@@ -1178,7 +1178,11 @@ grid-template-columns: 1fr !important;
     <div class="side-panel">
       <h2>Free Board</h2>
       <p>Right-click a square to place a piece.</p>
+   <button id="startFreeGameButton" onclick="startFreeGame()">
+  Start Game
+</button>
     </div>
+    
 
   </div>
 
@@ -1817,10 +1821,128 @@ if (history.length === 0) {
 }
 }
 let freeBoardPieces = {};
+  let freeGameStarted = false;
+  let freeChessGame = null;
+  let freeSelectedSquare = null;
+  
+  function selectFreeGamePiece(squareName) {
+  if (!freeGameStarted || !freeChessGame) return;
+
+  const piece = freeChessGame.get(squareName);
+
+  if (!piece || piece.color !== freeChessGame.turn()) {
+    freeSelectedSquare = null;
+    drawFreeBoard();
+    return;
+  }
+
+  freeSelectedSquare = squareName;
+  drawFreeBoard();
+}
+  function moveFreeGamePiece(from, to) {
+  if (!freeGameStarted || !freeChessGame) return;
+
+  const move = freeChessGame.move({
+    from: from,
+    to: to,
+    promotion: "q"
+  });
+
+  if (!move) {
+    freeSelectedSquare = null;
+    drawFreeBoard();
+    return;
+  }
+
+  freeSelectedSquare = null;
+
+function moveFreeGamePiece(from, to) {
+  if (!freeGameStarted || !freeChessGame) return;
+
+  const move = freeChessGame.move({
+    from: from,
+    to: to,
+    promotion: "q"
+  });
+
+  if (!move) {
+    freeSelectedSquare = null;
+    drawFreeBoard();
+    return;
+  }
+
+  freeSelectedSquare = null;
+
+  if (freeChessGame.in_checkmate()) {
+    document.getElementById("freeBoardStatus").textContent =
+      "Checkmate! " + (freeChessGame.turn() === "w" ? "Black" : "White") + " wins!";
+  } else if (freeChessGame.in_draw()) {
+    document.getElementById("freeBoardStatus").textContent = "Draw!";
+  } else {
+    document.getElementById("freeBoardStatus").textContent =
+      (freeChessGame.turn() === "w" ? "White" : "Black") + " to move" +
+      (freeChessGame.in_check() ? " — Check!" : "");
+  }
+
+  drawFreeBoard();
+}
+    function handleFreeGameClick(squareName) {
+  if (!freeGameStarted || !freeChessGame) return;
+
+  const piece = freeChessGame.get(squareName);
+
+  if (piece && piece.color === freeChessGame.turn()) {
+    selectFreeGamePiece(squareName);
+    return;
+  }
+
+  if (freeSelectedSquare) {
+    moveFreeGamePiece(freeSelectedSquare, squareName);
+  }
+}
+
+  drawFreeBoard();
+}
+  function createFreeBoardFEN() {
+  const ranks = [];
+
+  for (let rank = 8; rank >= 1; rank--) {
+    let row = "";
+    let empty = 0;
+
+    for (const file of "abcdefgh") {
+      const piece = freeBoardPieces[file + rank];
+
+      if (!piece) {
+        empty++;
+      } else {
+        if (empty > 0) {
+          row += empty;
+          empty = 0;
+        }
+
+        row += piece.color === "w"
+          ? piece.type
+          : piece.type.toLowerCase();
+      }
+    }
+
+    if (empty > 0) row += empty;
+    ranks.push(row);
+  }
+
+  return ranks.join("/") + " w - - 0 1";
+}
 
 function drawFreeBoard() {
   const board = document.getElementById("freeBoard");
   board.innerHTML = "";
+  const legalTargets = freeGameStarted && freeSelectedSquare && freeChessGame
+  ? freeChessGame.moves({
+      square: freeSelectedSquare,
+      verbose: true
+    }).map(move => move.to)
+  : [];
 
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
@@ -1829,8 +1951,31 @@ function drawFreeBoard() {
 
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
+      if (legalTargets.includes(name)) {
+  square.style.boxShadow = "inset 0 0 0 4px #888";
+}
 
       square.dataset.square = name;
+      square.onclick = () => {
+  if (freeGameStarted) {
+    handleFreeGameClick(name);
+  }
+};
+      square.ondragover = (event) => {
+  if (freeGameStarted) {
+    event.preventDefault();
+  }
+};
+
+square.ondrop = (event) => {
+  event.preventDefault();
+
+  const from = event.dataTransfer.getData("text/plain");
+
+  if (from) {
+    moveFreeGamePiece(from, name);
+  }
+};
       if (col === 0) {
   const rank = document.createElement("span");
   rank.className = "square-rank";
@@ -1845,14 +1990,38 @@ if (row === 7) {
   square.appendChild(file);
 }
 
-const piece = freeBoardPieces[name];
+const gamePiece = freeGameStarted && freeChessGame
+  ? freeChessGame.get(name)
+  : null;
 
+const piece = freeGameStarted
+  ? (gamePiece
+      ? { color: gamePiece.color, type: gamePiece.type.toUpperCase() }
+      : null)
+  : freeBoardPieces[name];
 if (piece) {
   const img = document.createElement("img");
   img.src = `https://lichess1.org/assets/piece/cburnett/${piece.color}${piece.type.toUpperCase()}.svg`;
   img.style.width = "90%";
   img.style.height = "90%";
-  img.draggable = false;
+  img.draggable = freeGameStarted;
+
+img.ondragstart = (event) => {
+  if (!freeGameStarted) {
+    event.preventDefault();
+    return;
+  }
+
+  const piece = freeChessGame.get(name);
+
+  if (!piece || piece.color !== freeChessGame.turn()) {
+    event.preventDefault();
+    return;
+  }
+
+  freeSelectedSquare = name;
+  event.dataTransfer.setData("text/plain", name);
+};
   square.appendChild(img);
 }
 
@@ -1866,6 +2035,7 @@ board.appendChild(square);
   }
 }
  function openPiecePicker(squareName) {
+   if (freeGameStarted) return;
   const existing = document.getElementById("piecePicker");
   if (existing) existing.remove();
 
@@ -1893,6 +2063,31 @@ board.appendChild(square);
   `;
 
   document.body.appendChild(picker);
+}
+function startFreeGame() {
+  const whiteKings = Object.values(freeBoardPieces).filter(
+    piece => piece.color === "w" && piece.type === "K"
+  ).length;
+
+  const blackKings = Object.values(freeBoardPieces).filter(
+    piece => piece.color === "b" && piece.type === "K"
+  ).length;
+
+  if (whiteKings !== 1 || blackKings !== 1) {
+    alert("You need one white king and one black king to start the game!");
+    return;
+  }
+
+  try {
+    freeChessGame = new Chess(createFreeBoardFEN());
+  } catch (error) {
+    alert("This position is not valid for a chess game!");
+    return;
+  }
+
+  freeGameStarted = true;
+  document.getElementById("freeBoardStatus").textContent = "White to move";
+  drawFreeBoard();
 }
   function placeFreePiece(squareName, piece) {
   const picker = document.getElementById("piecePicker");
@@ -2225,8 +2420,10 @@ if (profile?.avatar_url) {
   document.getElementById("friendsSection").classList.add("hidden");
 
   document.getElementById("freeBoardSection").classList.remove("hidden");
-drawFreeBoard();
+if (!freeGameStarted) {
+  drawFreeBoard();
   }
+}
   async function loadFriendRequests() {
     const list = document.getElementById("friendRequestsList");
 list.innerHTML = "Loading requests...";
