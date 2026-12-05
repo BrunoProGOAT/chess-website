@@ -1208,14 +1208,31 @@ async function chooseAvatar(symbol) {
     </svg>
   `;
 
-  const blob = new Blob([svg], { type: "image/svg+xml" });
-  const filePath = user.id + "/avatar.svg";
+  const svgBlob = new Blob([svg], { type: "image/svg+xml" });
+  const image = new Image();
+  const imageUrl = URL.createObjectURL(svgBlob);
+
+  image.src = imageUrl;
+  await image.decode();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 200;
+  canvas.height = 200;
+
+  canvas.getContext("2d").drawImage(image, 0, 0);
+  URL.revokeObjectURL(imageUrl);
+
+  const pngBlob = await new Promise(resolve =>
+    canvas.toBlob(resolve, "image/png")
+  );
+
+  const filePath = user.id + "/avatar.png";
 
   const { error: uploadError } = await db.storage
     .from("avatars")
-    .upload(filePath, blob, {
+    .upload(filePath, pngBlob, {
       upsert: true,
-      contentType: "image/svg+xml"
+      contentType: "image/png"
     });
 
   if (uploadError) {
@@ -1243,7 +1260,6 @@ async function chooseAvatar(symbol) {
   picture.src = avatarUrl;
 
   document.getElementById("avatarPicker").classList.add("hidden");
-
   alert("Avatar saved!");
 }
 document.getElementById("profilePictureInput").addEventListener("change", async function(event) {
