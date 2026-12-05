@@ -578,6 +578,11 @@ game-board-area #board {
     <span>♙</span>
     Profile
   </button>
+   
+   <button class="sidebar-button" onclick="showFriends()">
+  <span>♟</span>
+  Friends
+</button>
 
   <div class="sidebar-account">
     <img id="sidebarAvatar" alt="Profile picture">
@@ -629,9 +634,31 @@ game-board-area #board {
   </div>
 </section>
 
-  <div id="message">Please create an account or log in.</div>
+<section id="friendsSection" class="hidden">
+  <h1>Friends</h1>
 
-<section id="profileSection" class="hidden">
+  <div class="friends-search">
+    <h3>Find players</h3>
+    <input
+      id="friendSearchInput"
+      type="text"
+      placeholder="Search by Knightly username..."
+    >
+    <button onclick="searchPlayers()">Search</button>
+    <div id="friendSearchResults"></div>
+  </div>
+
+  <div class="friends-requests">
+    <h3>Friend requests</h3>
+    <div id="friendRequestsList"></div>
+  </div>
+
+  <div class="friends-list">
+    <h3>My friends</h3>
+    <div id="friendsList"></div>
+  </div>
+</section>
+  <section id="profileSection" class="hidden">
   <h1>Your Profile</h1>
 
   <div class="profile-layout">
@@ -1568,6 +1595,51 @@ if (profile?.avatar_url) {
 } else {
   picture.removeAttribute("src");
 }
+}
+  function showFriends() {
+  document.getElementById("accountSection").classList.add("hidden");
+  document.getElementById("roomSection").classList.add("hidden");
+  document.getElementById("gameSection").classList.add("hidden");
+  document.getElementById("profileSection").classList.add("hidden");
+
+  document.getElementById("friendsSection").classList.remove("hidden");
+}
+
+  async function searchPlayers() {
+  const searchTerm = document
+    .getElementById("friendSearchInput")
+    .value.trim();
+
+  const results = document.getElementById("friendSearchResults");
+  results.innerHTML = "";
+
+  if (!searchTerm) {
+    results.textContent = "Enter a username to search.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .ilike("username", `%${searchTerm}%`)
+    .neq("id", user.id)
+    .limit(10);
+
+  if (error) {
+    results.textContent = "Search failed: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    results.textContent = "No players found.";
+    return;
+  }
+
+  data.forEach(player => {
+    const item = document.createElement("div");
+    item.textContent = player.username;
+    results.appendChild(item);
+  });
 }
 async function start() {
   const { data } = await db.auth.getSession();
