@@ -142,7 +142,7 @@ button:hover { background: #8eae6d; }
 }
 
 .black-move {
-  color: #86efac;
+  color: #9ca3af;
   font-weight: bold;
 }
   .hidden { display: none; }
@@ -809,10 +809,10 @@ document.getElementById("whitePlayerName").textContent =
   
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("gameSection").classList.remove("hidden");
-  document.getElementById("roomInfo").textContent =
-    "Room code: " + row.room_code +
-    " | Your colour: " +
-    (row.white_player_id === user.id ? "White" : "Black");
+ document.getElementById("roomInfo").innerHTML =
+  "Room code: " + row.room_code +
+  "<br>Your colour: " +
+  (row.white_player_id === user.id ? "White" : "Black");
 
   drawBoard();
 
