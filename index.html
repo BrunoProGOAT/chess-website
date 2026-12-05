@@ -484,6 +484,36 @@ div.home-grid .home-tile {
   width: 180px;
   height: 240px;
 }
+.game-layout {
+  display: flex;
+  align-items: stretch;
+  width: 90%;
+  gap: 0;
+  margin: 30px auto;
+}
+
+.game-board-area {
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.game-board-area #board {
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1;
+}
+
+.side-panel {
+  width: 30%;
+  height: auto;
+  box-sizing: border-box;
+  margin-left: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
 </style>
 </head>
 
@@ -598,31 +628,33 @@ div.home-grid .home-tile {
 
   <div id="status"></div>
 
-  <div id="blackPlayerName">Black player</div>
+  <div class="game-layout">
 
-  <div id="board"></div>
+    <div class="game-board-area">
+      <div id="blackPlayerName">Black player</div>
+      <div id="board"></div>
+      <div id="whitePlayerName">White player</div>
+    </div>
 
-  <div id="whitePlayerName">White player</div>
+    <div class="side-panel">
+      <div id="roomInfo"></div>
 
-  <div class="side-panel">
-  <div id="roomInfo"></div>
+      <div id="history"></div>
 
-  <div id="history"></div>
+      <div id="chatPanel" class="hidden">
+        <div id="chatMessages"></div>
+      </div>
 
-  <div id="chatPanel" class="hidden">
-    <div id="chatMessages"></div>
+      <button id="chatToggle" onclick="toggleChat()">Switch to chat</button>
+
+      <div id="chatInputRow" class="chat-input-row hidden">
+        <input id="chatInput" type="text" placeholder="Write a message...">
+        <button id="sendChat" title="Send message">➤</button>
+      </div>
+    </div>
+
   </div>
 
-  <button id="chatToggle" onclick="toggleChat()">Switch to chat</button>
-
-  <div id="chatInputRow" class="chat-input-row hidden">
-    <input id="chatInput" type="text" placeholder="Write a message...">
-    <button id="sendChat" title="Send message">➤</button>
-  </div>
-</div>
-
-</div>
-</div>
 </section>
 
 <script>
