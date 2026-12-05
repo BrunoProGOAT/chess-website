@@ -1651,10 +1651,64 @@ if (profile?.avatar_url) {
   }
 
   data.forEach(player => {
-    const item = document.createElement("div");
-    item.textContent = player.username;
-    results.appendChild(item);
-  });
+  const item = document.createElement("div");
+  item.className = "friend-card";
+
+  item.innerHTML = `
+    <img class="friend-avatar"
+         src="${player.avatar_url || ''}"
+         alt="Profile picture">
+    <h3>${player.username}</h3>
+    <button onclick="sendFriendRequest('${player.id}')">
+      Add Friend
+    </button>
+  `;
+
+  results.appendChild(item);
+});
+}
+  async function sendFriendRequest(receiverId) {
+  if (!user) return;
+
+  const results = document.getElementById("friendSearchResults");
+
+  const { data: existing, error: checkError } = await db
+    .from("friend_requests")
+    .select("id, status")
+    .or(
+      `and(sender_id.eq.${user.id},receiver_id.eq.${receiverId}),and(sender_id.eq.${receiverId},receiver_id.eq.${user.id})`
+    )
+    .limit(1);
+
+  if (checkError) {
+    console.error(checkError);
+    results.append(" Could not check existing requests.");
+    return;
+  }
+
+  if (existing.length > 0) {
+    results.append(
+      existing[0].status === "accepted"
+        ? " You are already friends!"
+        : " A friend request already exists."
+    );
+    return;
+  }
+
+  const { error } = await db
+    .from("friend_requests")
+    .insert({
+      sender_id: user.id,
+      receiver_id: receiverId
+    });
+
+  if (error) {
+    console.error(error);
+    results.append(" Could not send friend request.");
+    return;
+  }
+
+  results.append(" Friend request sent!");
 }
 async function start() {
   const { data } = await db.auth.getSession();
