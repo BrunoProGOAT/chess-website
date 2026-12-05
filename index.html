@@ -242,6 +242,19 @@ hr { border-color: #444; margin: 25px 0; }
   flex-direction: column;
   overflow: hidden;
 }
+  #inviteFriendsPanel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  text-align: center;
+}
+
+#gameInviteFriendsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 15px;
+}
   #history {
   min-height: 0;
   overflow-y: auto;
@@ -788,6 +801,77 @@ grid-template-columns: 1fr !important;
   object-fit: cover;
   border-radius: 4px;
 }
+#gameInvitePopup {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 420px;
+  padding: 22px;
+  background: #262626;
+  border: 1px solid #555;
+  border-radius: 14px;
+  color: white;
+  z-index: 9999;
+  box-sizing: border-box;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.4);
+}
+
+#gameInvitePopup.hidden {
+  display: none;
+}
+
+.game-invite-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 15px;
+}
+
+.game-invite-content img {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.game-invite-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.invite-accept,
+.invite-decline {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.invite-accept {
+  background: #238636;
+}
+
+.invite-decline {
+  background: #c62828;
+}
+
+.invite-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #999;
+  font-size: 16px;
+  cursor: pointer;
+}
 </style>
 </head>
 
@@ -846,11 +930,11 @@ grid-template-columns: 1fr !important;
       <span>Join Room</span>
     </button>
 
-    <button class="home-tile">
-      <span class="tile-icon">♙</span>
-      <span>Invite Friends</span>
-    </button>
-
+    <button class="home-tile" onclick="createInviteGame()">
+  <span class="tile-icon">♙</span>
+  <span>Invite Friends</span>
+</button>
+    
     <button class="home-tile">
       <span class="tile-icon">♟</span>
       <span>Free Board</span>
@@ -949,6 +1033,10 @@ grid-template-columns: 1fr !important;
       <div id="roomInfo"></div>
 
       <div id="history"></div>
+      <div id="inviteFriendsPanel" class="hidden">
+  <h2>Invite Friends</h2>
+  <div id="gameInviteFriendsList"></div>
+</div>
 
       <div id="chatPanel" class="hidden">
         <div id="chatMessages"></div>
@@ -989,6 +1077,7 @@ let selected = null;
 let possibleMoves = [];
 let gameChannel = null;
   let chatChannel = null;
+  let inviteChannel = null;
 
 function message(text) {
   document.getElementById("message").textContent = text;
@@ -1165,7 +1254,40 @@ async function createRoom() {
 
   await openGame(data);
 }
+async function createInviteGame() {
+  if (!profile) return;
 
+  const roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  game.reset();
+
+  const { data, error } = await db
+    .from("games")
+    .insert({
+      room_code: roomCode,
+      board: game.fen(),
+      turn: "w",
+      white_player_id: user.id,
+      black_player_id: null
+    })
+    .select()
+    .single();
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  await openGame(data);
+
+  document.getElementById("history").classList.add("hidden");
+  document.getElementById("chatPanel").classList.add("hidden");
+  document.getElementById("chatToggle").classList.add("hidden");
+  document.getElementById("chatInputRow").classList.add("hidden");
+  document.getElementById("inviteFriendsPanel").classList.remove("hidden");
+
+  loadGameInviteFriends();
+}
 async function joinRoom() {
   if (!profile) return;
 
@@ -1936,6 +2058,77 @@ const { data: senders, error: senderError } = await db
     list.appendChild(item);
   });
 }
+  async function loadGameInviteFriends() {
+  const list = document.getElementById("gameInviteFriendsList");
+  list.textContent = "Loading friends...";
+
+  const { data: requests, error } = await db
+    .from("friend_requests")
+    .select("sender_id, receiver_id")
+    .eq("status", "accepted")
+    .or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  if (!requests || requests.length === 0) {
+    list.textContent = "You don't have any friends yet.";
+    return;
+  }
+
+  const friendIds = requests.map(request =>
+    request.sender_id === user.id
+      ? request.receiver_id
+      : request.sender_id
+  );
+
+  const { data: friends, error: friendsError } = await db
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .in("id", friendIds);
+
+  if (friendsError) {
+    list.textContent = friendsError.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  friends.forEach(friend => {
+    const item = document.createElement("div");
+    item.className = "friend-card";
+
+    item.innerHTML = `
+      <img class="friend-avatar" src="${friend.avatar_url || ''}" alt="Profile picture">
+      <h3>${friend.username}</h3>
+      <button onclick="inviteFriendToGame('${friend.id}')">
+        Invite
+      </button>
+    `;
+
+    list.appendChild(item);
+  });
+}
+  async function inviteFriendToGame(friendId) {
+  if (!currentGame || !user) return;
+
+  const { error } = await db
+    .from("game_invites")
+    .insert({
+      game_id: currentGame.id,
+      sender_id: user.id,
+      receiver_id: friendId
+    });
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  message("Game invitation sent!");
+}
   async function acceptFriendRequest(requestId) {
   const { error } = await db
     .from("friend_requests")
@@ -2062,12 +2255,124 @@ async function rejectFriendRequest(requestId) {
 
   results.append(" Friend request sent!");
 }
-async function start() {
+let inviteChannel = null;
+
+async function listenForGameInvites() {
+  if (inviteChannel) {
+    await db.removeChannel(inviteChannel);
+  }
+
+  inviteChannel = db
+    .channel("global-game-invites")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "game_invites",
+        filter: `receiver_id=eq.${user.id}`
+      },
+      async (payload) => {
+        showGameInvite(payload.new);
+      }
+    )
+    .subscribe();
+}
+  async function showGameInvite(invite) {
+  const { data: sender, error } = await db
+    .from("profiles")
+    .select("username, avatar_url")
+    .eq("id", invite.sender_id)
+    .single();
+
+  if (error || !sender) return;
+
+  let popup = document.getElementById("gameInvitePopup");
+
+  if (!popup) {
+    popup = document.createElement("div");
+    popup.id = "gameInvitePopup";
+    document.body.appendChild(popup);
+  }
+
+  popup.innerHTML = `
+    <button class="invite-close" onclick="document.getElementById('gameInvitePopup').classList.add('hidden')">✕</button>
+    <div class="game-invite-content">
+      <img src="${sender.avatar_url || ''}" alt="Avatar">
+      <div class="game-invite-info">
+        <strong>${sender.username}</strong>
+        <span>Invited you to a game!</span>
+      </div>
+      <button class="invite-accept" onclick="acceptGameInvite('${invite.id}')">✓</button>
+      <button class="invite-decline" onclick="declineGameInvite('${invite.id}')">✕</button>
+    </div>
+  `;
+
+  popup.classList.remove("hidden");
+}
+async function declineGameInvite(inviteId) {
+  const { error } = await db
+    .from("game_invites")
+    .update({ status: "rejected" })
+    .eq("id", inviteId);
+
+  if (error) {
+    message(error.message);
+    return;
+  }
+
+  document.getElementById("gameInvitePopup").classList.add("hidden");
+}
+  async function acceptGameInvite(inviteId) {
+  const { data: invite, error } = await db
+    .from("game_invites")
+    .select("game_id")
+    .eq("id", inviteId)
+    .single();
+
+  if (error || !invite) {
+    message("Could not find this invitation.");
+    return;
+  }
+
+  const { data: room, error: roomError } = await db
+    .from("games")
+    .select("room_code")
+    .eq("id", invite.game_id)
+    .single();
+
+  if (roomError || !room) {
+    message("This game is no longer available.");
+    return;
+  }
+
+  const { data, error: joinError } = await db.rpc("join_game_room", {
+    p_room_code: room.room_code
+  });
+
+  if (joinError) {
+    message(joinError.message);
+    return;
+  }
+
+  const joinedGame = Array.isArray(data) ? data[0] : data;
+
+  await db
+    .from("game_invites")
+    .update({ status: "accepted" })
+    .eq("id", inviteId);
+
+  document.getElementById("gameInvitePopup").classList.add("hidden");
+
+  await openGame(joinedGame);
+}
+  async function start() {
   const { data } = await db.auth.getSession();
 
   if (data.session) {
     user = data.session.user;
     await loadProfile();
+    listenForGameInvites();
   }
 
   updateAccountUI();
