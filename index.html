@@ -386,6 +386,18 @@ hr { border-color: #444; margin: 25px 0; }
   min-height: calc(100vh - 60px);
   box-sizing: border-box;
   background: #262626;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+  #friendsSection > .friends-search,
+#friendsSection > .friends-requests,
+#friendsSection > .friends-list {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 .profile-picture-container {
   width: 140px;
