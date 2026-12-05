@@ -636,7 +636,7 @@ game-board-area #board {
 
 #friendRequestsList {
  display: grid !important;
-grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+grid-template-columns: 1fr !important;
   gap: 15px;
   width: 100%;
   margin-top: 20px;
@@ -676,6 +676,33 @@ grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 #friendsSection h1 {
   font-size: 40px;
+}
+.friend-request-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.accept-friend,
+.reject-friend {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  font-size: 19px;
+  font-weight: bold;
+  color: white;
+  cursor: pointer;
+}
+
+.accept-friend {
+  background: #238636;
+}
+
+.reject-friend {
+  background: #da3633;
 }
 </style>
 </head>
@@ -1762,13 +1789,48 @@ const { data: senders, error: senderError } = await db
   const item = document.createElement("div");
   item.className = "friend-card";
 
-  item.innerHTML = `
-    <img class="friend-avatar" src="${sender.avatar_url || ''}" alt="Profile picture">
-    <h3>${sender.username}</h3>
-  `;
+ item.innerHTML = `
+  <img class="friend-avatar" src="${sender.avatar_url || ''}" alt="Profile picture">
+  <h3>${sender.username}</h3>
+  <div class="friend-request-actions">
+    <button class="accept-friend" onclick="acceptFriendRequest('${request.id}')">✓</button>
+    <button class="reject-friend" onclick="rejectFriendRequest('${request.id}')">✕</button>
+  </div>
+`;
 
   list.appendChild(item);
 });
+}
+  async function acceptFriendRequest(requestId) {
+  const { error } = await db
+    .from("friend_requests")
+    .update({ status: "accepted" })
+    .eq("id", requestId)
+    .eq("receiver_id", user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  loadFriendRequests();
+}
+
+async function rejectFriendRequest(requestId) {
+  const { error } = await db
+    .from("friend_requests")
+    .update({ status: "rejected" })
+    .eq("id", requestId)
+    .eq("receiver_id", user.id)
+    .eq("status", "pending");
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  loadFriendRequests();
 }
 
   async function searchPlayers() {
