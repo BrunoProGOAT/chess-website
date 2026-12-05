@@ -1651,6 +1651,50 @@ if (profile?.avatar_url) {
   document.getElementById("profileSection").classList.add("hidden");
 
   document.getElementById("friendsSection").classList.remove("hidden");
+    loadFriendRequests();
+}
+  async function loadFriendRequests() {
+    const list = document.getElementById("friendRequestsList");
+list.innerHTML = "Loading requests...";
+    const { data: requests, error } = await db
+  .from("friend_requests")
+  .select("id, sender_id, created_at")
+  .eq("receiver_id", user.id)
+  .eq("status", "pending");
+    if (error) {
+  list.textContent = error.message;
+  return;
+}
+    if (!requests || requests.length === 0) {
+  list.textContent = "No incoming friend requests.";
+  return;
+}
+    const senderIds = requests.map(request => request.sender_id);
+
+const { data: senders, error: senderError } = await db
+  .from("profiles")
+  .select("id, username, avatar_url")
+  .in("id", senderIds);
+    if (senderError) {
+  list.textContent = senderError.message;
+  return;
+}
+    list.innerHTML = "";
+    requests.forEach(request => {
+  const sender = senders.find(player => player.id === request.sender_id);
+
+  if (!sender) return;
+
+  const item = document.createElement("div");
+  item.className = "friend-card";
+
+  item.innerHTML = `
+    <img class="friend-avatar" src="${sender.avatar_url || ''}" alt="Profile picture">
+    <h3>${sender.username}</h3>
+  `;
+
+  list.appendChild(item);
+});
 }
 
   async function searchPlayers() {
