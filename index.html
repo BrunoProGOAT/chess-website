@@ -869,7 +869,7 @@ grid-template-columns: 1fr !important;
 
 .invite-close {
   position: absolute;
- top: 3px;
+ top: -2px;
   right: 3px;
   background: none;
   border: none;
@@ -2360,44 +2360,16 @@ async function declineGameInvite(inviteId) {
 
   document.getElementById("gameInvitePopup").classList.add("hidden");
 }
-  async function acceptGameInvite(inviteId) {
-  const { data: invite, error } = await db
-    .from("game_invites")
-    .select("game_id")
-    .eq("id", inviteId)
-    .single();
+async function acceptGameInvite(inviteId) {
+  const { data: joinedGame, error } = await db.rpc(
+    "accept_game_invite",
+    { p_invite_id: inviteId }
+  );
 
-  if (error || !invite) {
-    message("Could not find this invitation.");
+  if (error) {
+    message(error.message);
     return;
   }
-
-  const { data: room, error: roomError } = await db
-    .from("games")
-    .select("room_code")
-    .eq("id", invite.game_id)
-    .single();
-
-  if (roomError || !room) {
-    message("This game is no longer available.");
-    return;
-  }
-
-  const { data, error: joinError } = await db.rpc("join_game_room", {
-    p_room_code: room.room_code
-  });
-
-  if (joinError) {
-    message(joinError.message);
-    return;
-  }
-
-  const joinedGame = Array.isArray(data) ? data[0] : data;
-
-  await db
-    .from("game_invites")
-    .update({ status: "accepted" })
-    .eq("id", inviteId);
 
   document.getElementById("gameInvitePopup").classList.add("hidden");
 
