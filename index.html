@@ -378,7 +378,15 @@ hr { border-color: #444; margin: 25px 0; }
   color: #f0e6d2;
   text-align: center;
 }
-
+ #friendsSection {
+  margin-left: 220px;
+  padding: 30px;
+  color: #f0e6d2;
+  text-align: center;
+  min-height: calc(100vh - 60px);
+  box-sizing: border-box;
+  background: #262626;
+}
 .profile-picture-container {
   width: 140px;
   height: 140px;
@@ -560,10 +568,35 @@ game-board-area #board {
   text-overflow: ellipsis;
 }
 #friendSearchResults {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 15px;
   margin-top: 20px;
+}
+
+#friendSearchResults .friend-card {
+  background: #262626;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#friendSearchResults .friend-avatar {
+  width: 65px;
+  height: 65px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+#friendSearchResults .friend-card h3 {
+  font-size: 16px;
+  margin: 4px 0;
 }
 
 #friendSearchResults > div {
