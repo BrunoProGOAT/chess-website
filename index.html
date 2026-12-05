@@ -145,6 +145,27 @@ button:hover { background: #8eae6d; }
   color: #9ca3af;
   font-weight: bold;
 }
+   background: #343b49;
+  border: 1px solid #555;
+  border-radius: 15px;
+  color: #f0d9b5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.tile-icon {
+  font-size: 65px;
+}
+
+.home-tile:hover {
+  background: #414958;
+  transform: translateY(-3px);
+}
   .hidden { display: none; }
 hr { border-color: #444; margin: 25px 0; }
 .square {
@@ -508,29 +529,37 @@ max-width: 950px;
       <button onclick="saveUsername()">Save username</button>
     </div>
 
+ <h2>Welcome to Knightly</h2>
+
+  <div class="home-grid">
+
+    <button class="home-tile" onclick="createRoom()">
+      <span class="tile-icon">♜</span>
+      <span>Create Room</span>
+    </button>
+
+    <button class="home-tile" onclick="document.getElementById('joinRoomArea').classList.toggle('hidden')">
+      <span class="tile-icon">♞</span>
+      <span>Join Room</span>
+    </button>
+
+    <button class="home-tile">
+      <span class="tile-icon">♙</span>
+      <span>Invite Friends</span>
+    </button>
+
+    <button class="home-tile">
+      <span class="tile-icon">♟</span>
+      <span>Free Board</span>
+    </button>
+
+  </div>
+
+  <div id="joinRoomArea" class="hidden">
+    <input id="roomCodeInput" placeholder="Enter room code">
+    <button onclick="joinRoom()">Join Game</button>
   </div>
 </section>
-  <section id="roomSection" class="hidden">
-    <hr>
-    <h2>Play online</h2>
-    <button onclick="createRoom()">Create a room</button>
-    <input id="roomCodeInput" placeholder="Enter room code">
-    <button onclick="joinRoom()">Join a room</button>
-  </section>
-
-  <section id="gameSection" class="hidden">
-    <hr>
-    <div id="status">Waiting for players...</div>
-    <div class="game-layout">
- <div class="board-side">
-    <div id="blackPlayerName" class="player-name">Black player</div>
-
-    <div id="board"></div>
-
-    <div id="whitePlayerName" class="player-name">White player</div>
-
-  </div>
-
  <div class="side-panel">
   <div id="roomInfo"></div>
 
