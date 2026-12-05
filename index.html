@@ -1080,7 +1080,13 @@ let gameChannel = null;
   let inviteChannel = null;
 
 function message(text) {
-  document.getElementById("message").textContent = text;
+  const messageElement = document.getElementById("message");
+
+  if (messageElement) {
+    messageElement.textContent = text;
+  } else {
+    console.log(text);
+  }
 }
 
 function usernameIsValid(name) {
