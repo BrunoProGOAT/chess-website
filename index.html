@@ -778,8 +778,13 @@ document.getElementById("whitePlayerName").textContent =
   selected = null;
   possibleMoves = [];
 
+  if (row.moves && row.moves.length > 0) {
+  game.reset();
+  row.moves.forEach(move => game.move(move));
+} else {
   game.load(row.board);
-
+}
+  
   document.getElementById("roomSection").classList.add("hidden");
   document.getElementById("gameSection").classList.remove("hidden");
   document.getElementById("roomInfo").textContent =
@@ -814,7 +819,12 @@ document.getElementById("whitePlayerName").textContent =
         whiteProfile?.username || "White player";
 
       if (payload.new.board) {
-        game.load(payload.new.board);
+        if (payload.new.moves && payload.new.moves.length > 0) {
+  game.reset();
+  payload.new.moves.forEach(move => game.move(move));
+} else {
+  game.load(payload.new.board);
+}
         selected = null;
         possibleMoves = [];
         drawBoard();
@@ -1108,7 +1118,8 @@ async function saveMove() {
   const { data, error } = await db
     .from("games")
     .update({
-      board: newFen,
+     board: newFen,
+moves: game.history(),
       turn: newTurn,
       updated_at: new Date().toISOString()
     })
@@ -1260,7 +1271,6 @@ async function chooseAvatar(symbol) {
   picture.src = avatarUrl;
 
   document.getElementById("avatarPicker").classList.add("hidden");
-  alert("Avatar saved!");
 }
 document.getElementById("profilePictureInput").addEventListener("change", async function(event) {
   
