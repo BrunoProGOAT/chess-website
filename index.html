@@ -484,7 +484,29 @@ max-width: 950px;
     <button onclick="logout()" id="logoutButton" class="hidden">Log out</button>
   </section>
   <section id="roomSection" class="hidden">
-  
+  <h2>Welcome to Knightly</h2>
+
+  <div class="home-grid">
+    <button class="home-tile" onclick="createRoom()">
+      <span class="tile-icon">♜</span>
+      <span>Create Room</span>
+    </button>
+
+    <button class="home-tile" onclick="document.getElementById('joinRoomArea').classList.toggle('hidden')">
+      <span class="tile-icon">♞</span>
+      <span>Join Room</span>
+    </button>
+
+    <button class="home-tile">
+      <span class="tile-icon">♙</span>
+      <span>Invite Friends</span>
+    </button>
+
+    <button class="home-tile">
+      <span class="tile-icon">♟</span>
+      <span>Free Board</span>
+    </button>
+  </div>
 
   <div id="joinRoomArea" class="hidden">
     <input id="roomCodeInput" placeholder="Enter room code">
