@@ -957,11 +957,13 @@ document.getElementById("whitePlayerName").innerHTML =
       const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
       const whiteProfile = profiles?.find(p => p.id === currentGame.white_player_id);
 
-      document.getElementById("blackPlayerName").textContent =
-        blackProfile?.username || "Black player";
+      document.getElementById("blackPlayerName").innerHTML =
+  `<img class="player-avatar" src="${blackProfile?.avatar_url || ''}" alt="">
+   <span>${blackProfile?.username || "Black player"}</span>`;
 
-      document.getElementById("whitePlayerName").textContent =
-        whiteProfile?.username || "White player";
+document.getElementById("whitePlayerName").innerHTML =
+  `<img class="player-avatar" src="${whiteProfile?.avatar_url || ''}" alt="">
+   <span>${whiteProfile?.username || "White player"}</span>`;
 
       if (payload.new.board) {
         if (payload.new.moves && payload.new.moves.length > 0) {
