@@ -515,6 +515,21 @@ game-board-area #board {
   display: flex;
   flex-direction: column;
 }
+.player-avatar {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+  border-radius: 4px;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+
+#blackPlayerName,
+#whitePlayerName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 </style>
 </head>
 
@@ -898,11 +913,13 @@ console.log("Profile error details:", {
 const blackProfile = profiles?.find(p => p.id === row.black_player_id);
 const whiteProfile = profiles?.find(p => p.id === row.white_player_id);
 
-document.getElementById("blackPlayerName").textContent =
-  blackProfile?.username || "Black player";
+document.getElementById("blackPlayerName").innerHTML =
+  `<img class="player-avatar" src="${blackProfile?.avatar_url || ''}" alt="">
+   <span>${blackProfile?.username || "Black player"}</span>`;
 
-document.getElementById("whitePlayerName").textContent =
-  whiteProfile?.username || "White player";
+document.getElementById("whitePlayerName").innerHTML =
+  `<img class="player-avatar" src="${whiteProfile?.avatar_url || ''}" alt="">
+   <span>${whiteProfile?.username || "White player"}</span>`;
   selected = null;
   possibleMoves = [];
 
