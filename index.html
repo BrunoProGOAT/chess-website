@@ -609,7 +609,8 @@ game-board-area #board {
   gap: 12px;
 }
 
-#friendSearchResults .friend-avatar {
+#friendSearchResults .friend-avatar,
+#gameInviteFriendsList .friend-avatar {
   width: 40px;
   height: 40px;
   object-fit: cover;
@@ -645,8 +646,8 @@ game-board-area #board {
   text-align: center;
   min-height: 100px;
 }
-#friendRequestsList .friend-card {
-  background: #262626;
+#friendRequestsList .friend-card,
+#gameInviteFriendsList .friend-card {  background: #262626;
   border: 1px solid #444;
   border-radius: 10px;
   padding: 10px;
@@ -666,7 +667,8 @@ game-board-area #board {
   flex-shrink: 0;
 }
 
-#friendRequestsList .friend-card h3 {
+#friendRequestsList .friend-card h3,
+#gameInviteFriendsList .friend-card h3 {
   margin: 0;
 }
 
@@ -752,6 +754,18 @@ grid-template-columns: 1fr !important;
   background: #da3633;
 }
 .add-friend {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: #2878d0;
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+}
+  #gameInviteFriendsList .friend-card button {
   width: 30px;
   height: 30px;
   padding: 0;
