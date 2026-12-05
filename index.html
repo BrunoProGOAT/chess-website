@@ -1392,6 +1392,11 @@ document.getElementById("whitePlayerName").innerHTML =
 
       const blackProfile = profiles?.find(p => p.id === currentGame.black_player_id);
       const whiteProfile = profiles?.find(p => p.id === currentGame.white_player_id);
+      if (currentGame.black_player_id && currentGame.white_player_id) {
+  document.getElementById("inviteFriendsPanel").classList.add("hidden");
+  document.getElementById("history").classList.remove("hidden");
+  document.getElementById("chatToggle").classList.remove("hidden");
+}
 
       document.getElementById("blackPlayerName").innerHTML =
   `<img class="player-avatar" src="${blackProfile?.avatar_url || ''}" alt="">
