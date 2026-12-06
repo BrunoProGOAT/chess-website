@@ -1959,11 +1959,11 @@ function drawFreeBoard() {
 }
 
       square.dataset.square = name;
-      square.onclick = () => {
+      square.addEventListener("click", () => {
   if (freeGameStarted) {
     handleFreeGameClick(name);
   }
-};
+});
       square.ondragover = (event) => {
   if (freeGameStarted) {
     event.preventDefault();
