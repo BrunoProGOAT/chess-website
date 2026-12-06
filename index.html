@@ -1842,7 +1842,7 @@ let freeBoardPieces = {};
   const piece = freeChessGame.get(squareName);
 
   if (!piece || piece.color !== freeChessGame.turn()) {
-    freeSelectedSquare = null;
+ freeSelectedSquare = null;
     drawFreeBoard();
     return;
   }
@@ -1868,16 +1868,7 @@ function moveFreeGamePiece(from, to) {
 
   freeSelectedSquare = null;
 
-  if (freeChessGame.in_checkmate()) {
-    document.getElementById("freeBoardStatus").textContent =
-      "Checkmate! " + (freeChessGame.turn() === "w" ? "Black" : "White") + " wins!";
-  } else if (freeChessGame.in_draw()) {
-    document.getElementById("freeBoardStatus").textContent = "Draw!";
-  } else {
-    document.getElementById("freeBoardStatus").textContent =
-      (freeChessGame.turn() === "w" ? "White" : "Black") + " to move" +
-      (freeChessGame.in_check() ? " — Check!" : "");
-  }
+document.getElementById("freeBoardStatus").textContent = "";
 
   drawFreeBoard();
 }
