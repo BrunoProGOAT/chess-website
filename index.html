@@ -1825,7 +1825,7 @@ let freeBoardPieces = {};
   let freeChessGame = null;
   let freeSelectedSquare = null;
   
-  function selectFreeGamePiece(squareName) {
+ function selectFreeGamePiece(squareName) {
   if (!freeGameStarted || !freeChessGame) return;
 
   const piece = freeChessGame.get(squareName);
@@ -1839,22 +1839,6 @@ let freeBoardPieces = {};
   freeSelectedSquare = squareName;
   drawFreeBoard();
 }
-  function moveFreeGamePiece(from, to) {
-  if (!freeGameStarted || !freeChessGame) return;
-
-  const move = freeChessGame.move({
-    from: from,
-    to: to,
-    promotion: "q"
-  });
-
-  if (!move) {
-    freeSelectedSquare = null;
-    drawFreeBoard();
-    return;
-  }
-
-  freeSelectedSquare = null;
 
 function moveFreeGamePiece(from, to) {
   if (!freeGameStarted || !freeChessGame) return;
@@ -1886,25 +1870,21 @@ function moveFreeGamePiece(from, to) {
 
   drawFreeBoard();
 }
-   function handleFreeGameClick(squareName) {
+
+function handleFreeGameClick(squareName) {
   if (!freeGameStarted || !freeChessGame) return;
 
   const piece = freeChessGame.get(squareName);
 
-  // Select your own piece
   if (piece && piece.color === freeChessGame.turn()) {
     freeSelectedSquare = squareName;
     drawFreeBoard();
     return;
   }
 
-  // Move to the clicked square
   if (freeSelectedSquare) {
     moveFreeGamePiece(freeSelectedSquare, squareName);
   }
-}
-
-  drawFreeBoard();
 }
   function createFreeBoardFEN() {
   const ranks = [];
