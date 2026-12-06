@@ -1935,7 +1935,7 @@ function drawFreeBoard() {
       square.className =
         "square " + ((row + col) % 2 === 0 ? "light" : "dark");
       if (legalTargets.includes(name)) {
-  square.style.boxShadow = "inset 0 0 0 4px #888";
+  square.classList.add("possible");
 }
 
       square.dataset.square = name;
@@ -2069,7 +2069,6 @@ function startFreeGame() {
   }
 
   freeGameStarted = true;
-  document.getElementById("freeBoardStatus").textContent = "White to move";
   drawFreeBoard();
 }
   function placeFreePiece(squareName, piece) {
@@ -2239,6 +2238,7 @@ function toggleChat() {
   document.getElementById("gameSection").classList.add("hidden");
   document.getElementById("profileSection").classList.add("hidden");
     document.getElementById("friendsSection").classList.add("hidden");
+    document.getElementById("freeBoardSection").classList.add("hidden");
 
   if (profile) {
     document.getElementById("roomSection").classList.remove("hidden");
