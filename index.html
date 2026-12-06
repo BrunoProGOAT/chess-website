@@ -111,6 +111,9 @@ button:hover { background: #8eae6d; }
   user-select: none;
   box-sizing: border-box;
 }
+  .square.king-in-check {
+  background-color: rgba(255, 0, 0, 0.5) !important;
+}
   .black-piece {
   color: #292d32;
   text-shadow: 1px 1px 1px #777;
@@ -1694,6 +1697,14 @@ async function loadChatMessages() {
       if (possibleMoves.includes(name)) square.classList.add("possible");
 
       const piece = position[actualRow][actualCol];
+      if (
+  piece &&
+  piece.type === "k" &&
+  piece.color === game.turn() &&
+  game.in_check()
+) {
+  square.classList.add("king-in-check");
+}
 
       if (piece && piece.color === "b") {
         square.classList.add("black-piece");
@@ -1976,6 +1987,14 @@ if (row === 7) {
 const gamePiece = freeGameStarted && freeChessGame
   ? freeChessGame.get(name)
   : null;
+      if (
+  gamePiece &&
+  gamePiece.type === "k" &&
+  gamePiece.color === freeChessGame.turn() &&
+  freeChessGame.in_check()
+) {
+  square.classList.add("king-in-check");
+}
 
 const piece = freeGameStarted
   ? (gamePiece
