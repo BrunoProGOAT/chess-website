@@ -1886,16 +1886,19 @@ function moveFreeGamePiece(from, to) {
 
   drawFreeBoard();
 }
-    function handleFreeGameClick(squareName) {
+   function handleFreeGameClick(squareName) {
   if (!freeGameStarted || !freeChessGame) return;
 
   const piece = freeChessGame.get(squareName);
 
+  // Select your own piece
   if (piece && piece.color === freeChessGame.turn()) {
-    selectFreeGamePiece(squareName);
+    freeSelectedSquare = squareName;
+    drawFreeBoard();
     return;
   }
 
+  // Move to the clicked square
   if (freeSelectedSquare) {
     moveFreeGamePiece(freeSelectedSquare, squareName);
   }
